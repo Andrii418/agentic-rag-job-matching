@@ -11,7 +11,7 @@ create table if not exists files (
     login text not null references accounts on delete cascade,
     number integer not null,
     repo text not null,
-    branch text not null,
+    version text not null,
     path text not null,
     body text not null,
     primary key (login, number)
@@ -32,6 +32,13 @@ create table if not exists reports (
     mark text primary key,
     login text not null references accounts on delete cascade,
     events jsonb not null
+);
+
+create table if not exists visits (
+    day date not null,
+    visitor text not null,
+    number integer not null,
+    primary key (day, visitor)
 );
 
 create table if not exists spending (

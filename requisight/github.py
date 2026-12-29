@@ -18,6 +18,7 @@ SMALL_REPO = 20_000
 MOST_REPOS = 40
 MOST_FILES = 2_500
 MOST_FILES_IN_REPO = 300
+COMMIT = re.compile(r"[\da-f]{40}")
 LICENCE = re.compile(r"(?i)(?:licen[cs]e|copying)[!\w.-]*$")
 
 
@@ -85,9 +86,11 @@ def own_files(sizes: dict[str, int], marks: dict[str, str | int]) -> list[str]:
 
 def unpack(archive: bytes, repo: dict) -> list[Source]:
     with zipfile.ZipFile(io.BytesIO(archive)) as pack:
+        commit = pack.comment.decode("ascii", "replace")
+        version = commit if COMMIT.fullmatch(commit) else repo["default_branch"]
         items = {item.filename.partition("/")[2]: item for item in pack.infolist() if not item.is_dir()}
         return [
-            Source(repo["name"], path, pack.read(items[path]).decode("utf-8", "replace"), repo["default_branch"])
+            Source(repo["name"], path, pack.read(items[path]).decode("utf-8", "replace"), version)
             for path in own_files(
                 {path: item.file_size for path, item in items.items()}, {path: item.CRC for path, item in items.items()}
             )
@@ -95,15 +98,17 @@ def unpack(archive: bytes, repo: dict) -> list[Source]:
 
 
 async def from_tree(http: httpx.AsyncClient, repo: dict, gate: asyncio.Semaphore) -> list[Source]:
-    name, branch = repo["full_name"], repo["default_branch"]
-    tree = (await ask(http, f"{API}/repos/{name}/git/trees/{branch}", recursive=1)).json()["tree"]
+    name = repo["full_name"]
+    head = await ask(http, f"{API}/repos/{name}/git/ref/heads/{repo['default_branch']}")
+    version = head.json()["object"]["sha"]
+    tree = (await ask(http, f"{API}/repos/{name}/git/trees/{version}", recursive=1)).json()["tree"]
     blobs = [item for item in tree if item["type"] == "blob"]
     paths = own_files({item["path"]: item["size"] for item in blobs}, {item["path"]: item["sha"] for item in blobs})
 
     async def read(path: str) -> Source:
         async with gate:
-            answer = await http.get(f"{RAW}/{name}/{branch}/{path}")
-        return Source(repo["name"], path, answer.text if answer.is_success else "", branch)
+            answer = await http.get(f"{RAW}/{name}/{version}/{path}")
+        return Source(repo["name"], path, answer.text if answer.is_success else "", version)
 
     return list(await asyncio.gather(*(read(path) for path in paths)))
 

@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from requisight.ink import Piece, coloured
+
 LANGUAGES = {
     ".py": "Python",
     ".js": "JavaScript",
@@ -128,7 +130,7 @@ class Source:
     repo: str
     path: str
     text: str = field(repr=False)
-    branch: str = "main"
+    version: str = "main"
 
     def __post_init__(self) -> None:
         clean = self.text.replace("\r\n", "\n").replace("\r", "\n").replace("\0", " ")
@@ -162,6 +164,10 @@ class Source:
     @cached_property
     def lines(self) -> list[str]:
         return self.text.split("\n")
+
+    @cached_property
+    def colours(self) -> list[list[Piece]]:
+        return coloured(self.path, self.text)
 
     @cached_property
     def language(self) -> str:

@@ -1,4 +1,5 @@
 import os
+from dataclasses import replace
 
 import numpy as np
 import psycopg
@@ -25,7 +26,7 @@ def store(request):
     elif ADDRESS:
         kept = Database(ADDRESS, Wide())
         with kept.pool.connection() as link:
-            link.execute("truncate accounts, spending cascade")
+            link.execute("truncate accounts, spending, visits cascade")
     else:
         pytest.skip("TEST_DATABASE_URL is not set")
     yield kept
@@ -44,7 +45,7 @@ def age(store, shelf):
         store.shelves["someone"] = (-1e9, shelf)
     else:
         with store.pool.connection() as link:
-            link.execute("update accounts set read_at = now() - interval '25 hours'")
+            link.execute("update accounts set read_at = now() - interval '12 hours'")
 
 
 def test_kept_shelf_gives_the_same_answers(store, shelf):
@@ -92,6 +93,32 @@ def test_spending_of_the_day_adds_up(store):
     store.spend(120.5)
     store.spend(30)
     assert store.spent() == pytest.approx(150.5)
+
+
+def test_visits_are_counted_for_everybody_apart(store):
+    assert [store.visit("one"), store.visit("two"), store.visit("one")] == [1, 1, 2]
+
+
+def test_visits_are_forgotten_on_the_next_day(store, monkeypatch):
+    monkeypatch.setattr("requisight.store.today", lambda: "2026-05-01")
+    assert [store.visit("one"), store.visit("one")] == [1, 2]
+    monkeypatch.setattr("requisight.store.today", lambda: "2026-05-02")
+    assert store.visit("one") == 1
+    store.clean()
+    if isinstance(store, Database):
+        with store.pool.connection() as link:
+            assert link.execute("select count(*) from visits").fetchone()[0] == 1
+    else:
+        assert store.visits == {("2026-05-02", "one"): 1}
+
+
+def test_database_keeps_a_limited_number_of_accounts(store, shelf, monkeypatch):
+    if isinstance(store, Memory):
+        pytest.skip("Memory has its own limit")
+    monkeypatch.setattr("requisight.store.MOST_ACCOUNTS", 2)
+    for login in ("one", "two", "three"):
+        store.keep_shelf(replace(shelf, login=login))
+    assert [store.shelf(login) is None for login in ("one", "two", "three")] == [True, False, False]
 
 
 def test_memory_keeps_a_few_accounts(shelf):

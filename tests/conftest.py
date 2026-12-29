@@ -10,6 +10,17 @@ from requisight.code import Source
 from requisight.llm import Llm, connection
 from requisight.search import Shelf
 
+SETTINGS = (
+    "BLOCKED_LOGINS",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN",
+    "CRON_SECRET",
+    "DAILY_NEURONS",
+    "DATABASE_URL",
+    "GITHUB_TOKEN",
+    "LLM_MODEL",
+    "OFFERS_A_DAY",
+)
 TOPICS = ("retry|attempt|fails|again", "distance|haversine|coordinates|points", "theme|dark|light", "select|join|sql")
 FILES = {
     "shop/client.py": "import httpx\n\n\ndef load(address):\n    for attempt in range(3):\n        try:\n"
@@ -65,7 +76,7 @@ def refuses(status, code, text):
 @pytest.fixture(autouse=True)
 def nothing_from_outside(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "ENV_FILE", tmp_path / "none")
-    for name in ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "DATABASE_URL", "LLM_MODEL", "DAILY_NEURONS"):
+    for name in SETTINGS:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr("requisight.llm.WAITS", (0, 0, 0))
 

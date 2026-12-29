@@ -7,14 +7,20 @@ from pydantic import BaseModel, Field
 from requisight.agent import Judgement
 from requisight.llm import Llm, Tool
 from requisight.offer import Offer, Requirement
-from requisight.search import Proof, Shelf
+from requisight.search import Shelf
 from requisight.skills import skills
 
 MOST_REPOS, MOST_SKILLS, MOST_PROOFS = 25, 9, 2
 LANGUAGES = {"pl": "Polish", "en": "English"}
 MARK = re.compile(r"\s*\[(\d+)\]")
 MARKS = re.compile(r"\[\d+(?:\s*[,;]\s*\d+)+\]")
+LATE_MARKS = re.compile(r"([.!?])((?:\s*\[\d+\])+)")
+SENTENCE = re.compile(r"(?<=\]\.)\s+|(?<=[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])")
+SHORTENED = re.compile(r"\b(?:np|tzw|tj|m\.in|e\.g|i\.e)\.$")
 WEB = re.compile(r"(?:https?://|www\.)\S+")
+DISTINCT = re.compile(r"[-_.\d]|[a-z][A-Z]")
+INTRODUCED = re.compile(r"(?i)\b(?:in|for|project|app|repository|we?|dla|projek\w+|aplikacj\w+|repozytorium)\s+$")
+DESCRIBED = re.compile(r",?\s+(?:which|that|where|an?|the|któr\w+|czyli|gdzie)\b")
 
 LETTERS = {
     "pl": "W projekcie shop, który porównuje ceny zabawek, pobieram je w Pythonie strona po stronie, a gdy serwer "
@@ -37,8 +43,9 @@ what it takes in, what it does with it and how one can see that it works. Do not
 - letter: 4 to 6 sentences for the application, in {letter}, in the first person and the present tense, like this one: \
 '{sentence}' Take 3 or 4 projects that fit the offer best, one or two sentences each: what the project is for, then \
 how it does the things the offer asks for, with the tools of the offer in the sentence. Put the number of one proof \
-after each statement. Use only what the proofs and the descriptions show and say nothing about missing points. No \
-greeting, no signature, no praise, no words such as passionate, advanced or expert.
+after each statement, always a proof from the project that the sentence names. Use only what the proofs and the \
+descriptions show and say nothing about missing points. No greeting, no signature, no praise, no words such as \
+passionate, advanced or expert.
 - questions: up to 4 questions that an interviewer could ask about the code in the proofs, each with the number of its \
 proof. Ask about decisions and edge cases visible in that code, not about definitions. Ask about the code and do not \
 address the programmer, like this: '{question}' Write them in {language}.
@@ -59,6 +66,17 @@ class Question(BaseModel):
 class Advice(BaseModel):
     add: list[Addition] = []
     letter: str = ""
+    questions: list[Question] = []
+
+
+class Statement(BaseModel):
+    text: str
+    proofs: list[int]
+
+
+class Summary(BaseModel):
+    add: list[Addition] = []
+    letter: list[Statement] = []
     questions: list[Question] = []
 
 
@@ -89,32 +107,67 @@ def described(shelf: Shelf) -> dict[str, str]:
     }
 
 
-def clean(advice: Advice, points: dict[int, str], repos: Iterable[str], proofs: int) -> Advice:
+def sentences(letter: str) -> list[str]:
+    split = MARKS.sub(lambda marks: "".join(f"[{number}]" for number in re.findall(r"\d+", marks.group())), letter)
+    parts: list[str] = []
+    for part in SENTENCE.split(LATE_MARKS.sub(r"\2\1", " ".join(WEB.sub("", split).split()))):
+        if parts and SHORTENED.search(parts[-1]):
+            parts[-1] += f" {part}"
+        else:
+            parts.append(part)
+    return parts
+
+
+def attributed(text: str, repos: Iterable[str], own: set[str]) -> str:
+    listed = "|".join(re.escape(repo) for repo in sorted(repos, key=len, reverse=True))
+    named = [
+        name
+        for name in re.finditer(rf"(?i)(?<![\w-])(?:{listed})(?![\w-])", text)
+        if DISTINCT.search(name.group()) or INTRODUCED.search(text[: name.start()])
+    ]
+    known = {repo.lower() for repo in own}
+    if not own or all(name.group().lower() in known for name in named):
+        return text
+    start, stop = named[0].span()
+    if len(named) > 1 or len(own) > 1 or DESCRIBED.match(text, stop):
+        return ""
+    return text[:start] + min(own) + text[stop:]
+
+
+def statements(letter: str, repos: Iterable[str], origins: list[str]) -> list[Statement]:
+    told = []
+    for sentence in sentences(letter):
+        proofs = list(dict.fromkeys(map(int, MARK.findall(sentence))))
+        if all(1 <= number <= len(origins) for number in proofs):
+            text = attributed(MARK.sub("", sentence).strip(), repos, {origins[number - 1] for number in proofs})
+            told += [Statement(text=text, proofs=proofs)] if text else []
+    return told
+
+
+def clean(advice: Advice, points: dict[int, str], repos: Iterable[str], origins: list[str]) -> Summary:
     names = {repo.lower(): repo for repo in repos}
     add = [
         item.model_copy(update={"repository": names[item.repository.lower()], "what": WEB.sub("", item.what).strip()})
         for item in advice.add
         if points.get(item.point) in ("missing", "partly") and item.repository.lower() in names
     ]
-    letter = MARKS.sub(
-        lambda marks: "".join(f"[{number}]" for number in re.findall(r"\d+", marks.group())), advice.letter
-    )
-    letter = MARK.sub(lambda mark: mark.group() if 1 <= int(mark.group(1)) <= proofs else "", WEB.sub("", letter))
-    questions = [item for item in advice.questions if 1 <= item.proof <= proofs and item.question.strip()]
-    return Advice(add=add[:3], letter=letter.strip(), questions=questions[:4])
+    questions = [item for item in advice.questions if 1 <= item.proof <= len(origins) and item.question.strip()]
+    return Summary(add=add[:3], letter=statements(advice.letter, names.values(), origins), questions=questions[:4])
 
 
 async def advise(
     llm: Llm, shelf: Shelf, offer: Offer, judged: list[tuple[Requirement, Judgement]], language: str
-) -> tuple[Advice, list[Proof]]:
-    proofs: list[Proof] = []
+) -> tuple[Summary, list[tuple[int, int]]]:
+    proofs: list[tuple[int, int]] = []
+    origins: list[str] = []
     rows = [f"Offer: {offer.title}", "", "Points:"]
     for wanted, judgement in judged:
         if judgement.verdict not in ("found", "partly", "missing"):
             continue
         rows.append(f"{wanted.id}. {wanted.text} ({wanted.kind}): {judgement.verdict}. {judgement.reason}")
-        for proof in judgement.proofs[:MOST_PROOFS]:
-            proofs.append(proof)
+        for number, proof in enumerate(judgement.proofs[:MOST_PROOFS]):
+            proofs.append((wanted.id, number))
+            origins.append(proof.source.repo)
             line = proof.source.lines[proof.line].strip()[:160]
             rows.append(f"   proof [{len(proofs)}] {proof.source.name}: {line}")
     repos = described(shelf)
@@ -128,4 +181,4 @@ async def advise(
     messages = [{"role": "system", "content": instructions}, {"role": "user", "content": "\n".join(rows)}]
     advice = await llm.fill(messages, GIVE, Advice, longest=1_600)
     points = {wanted.id: judgement.verdict for wanted, judgement in judged}
-    return clean(advice, points, repos, len(proofs)), proofs
+    return clean(advice, points, repos, origins), proofs

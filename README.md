@@ -18,13 +18,23 @@
 </div>
 
 Paste a job offer in Polish or in English and give a GitHub login. Requisight lists what the offer asks for and answers
-every point with a file, a line and a link, or says that the code does not show it.
+every point with a file, a line and a link, or says that the code does not show it. Nobody has to sign in.
 
 "Experience with REST APIs" leads to an endpoint, "SQL" to a query with a join, and "splitting expenses between people"
 to the function that settles debts, even though none of these words has to appear in the code.
 
 The report also says what is worth building and in which repository, gives a text for the application in which every
 statement links to a line of code, and lists questions that somebody could ask about that code.
+
+## The page
+
+The offer lies on the left like a printed sheet and the code is on a screen on the right. Points proved by the code are
+marked in green, points proved partly in yellow, missing ones in red and those that no code can show in grey. A thread
+joins the chosen sentence with the line that answers it. While the agent works, the marks fill in one after another and
+the screen shows what it searches for and which files it opens.
+
+The page opens with the recording of a real analysis, in Polish and in English. It is written in plain HTML, CSS and
+JavaScript modules, works on a phone and with a keyboard, sets no cookies and loads nothing from other servers.
 
 ## How it works
 
@@ -38,7 +48,8 @@ flowchart LR
     agent -->|looks further| search
     agent --> check[Check of the quoted lines]
     check -->|no such line| agent
-    check --> report[Report with links]
+    check --> summary[Summary]
+    summary --> report[Report with links]
 ```
 
 1. **Reading the offer.** A language model lists the requirements, the things that are nice to have and the duties. Each
@@ -61,8 +72,11 @@ flowchart LR
    page are refused, and a package that is only listed among dependencies proves a point partly at most. Nothing counts
    as found while a technology named in the point has no trace in the code, and nothing counts as missing before a
    search. A verdict without a confirmed line goes back to the agent.
+7. **Writing the summary.** The model proposes what to build and in which repository, a text for the application and
+   questions about the code. Every sentence of that text has to point at a line confirmed before. When it names another
+   project than the one the line comes from, it is corrected or left out.
 
-The page shows what the agent is doing while it works.
+Links lead to the commit that was read, so they stay right when the code changes later.
 
 ## The model
 
@@ -97,9 +111,19 @@ Settings are read from the environment or from `.env`, which can start as a copy
 | `GITHUB_TOKEN` | Raises the hourly limit of the GitHub API |
 | `LLM_MODEL` | Another Workers AI model that can call functions |
 | `DAILY_NEURONS` | How much of the daily allocation may be used |
+| `OFFERS_A_DAY` | How many offers a day one visitor may check with the language model, 3 by default. Later ones get the search alone |
+| `BLOCKED_LOGINS` | Accounts whose owners do not want to be checked, separated with commas |
+| `CRON_SECRET` | The password of the address that deletes old code, needed only on a server |
 
-`POST /api/analyses` takes `login`, `offer` and `language` (`pl` or `en`) and streams the report as lines of JSON. The
-description of the interface is at `/api/docs`.
+`POST /api/analyses` takes `login`, `offer`, `language` (`pl` or `en`) and `allowed`, which has to be `true` and means
+that the account belongs to the person who asks or that its owner has agreed. The report is streamed as lines of JSON.
+The description of the interface is at `/api/docs`.
+
+The example on the page is recorded with the offers from [`requisight/example`](requisight/example):
+
+```
+python -m requisight.example <login>
+```
 
 Tests:
 
@@ -122,11 +146,25 @@ python -m requisight.training.question
 python -m requisight.training.exam
 ```
 
-## What it does with data
+## Running it on Vercel
 
-Only public repositories are read. The offer and fragments of the code go to Cloudflare Workers AI, which does not store
-them and does not train models on them. The code and the report are deleted within a day, and without a database they stay
-in memory for an hour at most. Requisight describes code, not people. It gives no scores and does not compare accounts.
+The repository can be imported as it is. The entry point is in [`pyproject.toml`](pyproject.toml), and the region, the
+time limit, the security headers and the daily jobs are in [`vercel.json`](vercel.json). The settings from the table go to
+the environment variables of the project. `DATABASE_URL` is needed there, because copies of the program do not share
+their memory. `CRON_SECRET`, a random text of at least 16 characters, lets the jobs delete old code four times a day, also
+when nobody visits the page.
+
+## Data and consent
+
+Requisight is made for people who look for a job and check their own code. The form asks for a confirmation that the
+account belongs to the visitor or that its owner has agreed, and an owner who does not want to be checked can have the
+account blocked. The program describes code, not people. It gives no scores, compares nobody and is not meant for
+choosing candidates.
+
+Only public repositories are read, and only when somebody asks. The offer and fragments of the code go to Cloudflare
+Workers AI, which does not store them and does not train models on them. The code and the report are deleted within a
+day, and without a database they are kept in memory only. Daily limits need no account: the address of a visitor becomes
+a keyed hash, which is deleted the next day.
 
 ## Licences
 

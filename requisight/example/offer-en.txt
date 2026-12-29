@@ -1,0 +1,25 @@
+Junior Python Developer (AI)
+
+We build tools that read documents and help people decide faster. We are looking for somebody who likes to check that their code really works.
+
+What you will do:
+- build APIs in Python and FastAPI
+- build search by meaning over large collections of texts
+- stream live results to the browser
+- write tests and run them automatically on every change
+
+What we expect:
+- practice in writing SQL queries and working with PostgreSQL
+- experience in training models in PyTorch
+- use of language models that call tools on their own
+- knowledge of Docker and Kubernetes
+- English on level B2
+
+Nice to have:
+- Kafka or RabbitMQ
+- React and TypeScript
+- experience with the Azure cloud
+
+What we offer:
+- remote work or an office in the city centre
+- a permanent contract and a budget for training

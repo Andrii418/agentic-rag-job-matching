@@ -8,8 +8,9 @@ from urllib.parse import quote
 import numpy as np
 
 from requisight.code import Fragment, Source, split
+from requisight.ink import cut
 from requisight.skills import COMMENT, Skill, skills
-from requisight.translate import POLISH, glossary, to_english, translated
+from requisight.translate import glossary, is_polish, to_english, translated
 
 
 class Model(Protocol):
@@ -40,6 +41,7 @@ EXAMPLES = re.compile(r"(?i)\b(?:np|inn\w+|podobn\w*|e\.g|such as|like|similar|e
 SETTINGS = {"Manifest", "Hosting", "TOML", "YAML"}
 WINDOW = 3
 CONTEXT = 6
+AROUND = 7
 BEST = 3
 FAMILIAR = 0.7
 SMALL = 800
@@ -59,7 +61,7 @@ def stem(word: str) -> str:
 
 def beyond_names(text: str) -> set[str]:
     rest = skills().beyond(text)
-    rest = translated(rest)[0] if POLISH.search(text) else rest
+    rest = translated(rest)[0] if is_polish(text) else rest
     return set(words(rest)) - glossary().fillers - glossary().offers
 
 
@@ -83,16 +85,18 @@ class Proof:
 
     @property
     def url(self) -> str:
-        place = quote(f"{self.login}/{self.source.repo}/blob/{self.source.branch}/{self.source.path}")
+        place = quote(f"{self.login}/{self.source.repo}/blob/{self.source.version}/{self.source.path}")
         return f"https://github.com/{place}#L{self.line + 1}"
 
     def shown(self) -> dict:
+        start = max(0, min(self.line - AROUND, len(self.source.lines) - 2 * AROUND - 1))
         return {
             "repo": self.source.repo,
             "path": self.source.path,
+            "language": self.source.language,
             "line": self.line + 1,
-            "start": self.start + 1,
-            "code": self.code,
+            "start": start + 1,
+            "code": [cut(line) for line in self.source.colours[start : start + 2 * AROUND + 1]],
             "url": self.url,
         }
 

@@ -1,215 +1,299 @@
-const VERDICTS = {
-  found: "Jest",
-  partly: "Częściowo",
-  missing: "Brak",
-  possible: "Do sprawdzenia",
-  account: "Widać po koncie",
-  unseen: "Kod tego nie pokaże",
-};
-const KINDS = { must: "Wymagane", nice: "Mile widziane", duty: "Zadania w tej pracy" };
-const STEPS = { search: "Szuka w kodzie", find: "Sprawdza słowo", open: "Otwiera plik" };
-const NOTES = {
-  no_key: "Program działa bez modelu językowego, więc pokazuje sam wynik wyszukiwania.",
-  ai_key: "Model językowy odrzucił klucz dostępu, więc widać sam wynik wyszukiwania.",
-  ai_limit: "Dzisiejszy darmowy limit modelu językowego się skończył. Dalszy wynik pochodzi z samego wyszukiwania.",
-  ai_error: "Model językowy teraz nie odpowiada. Dalszy wynik pochodzi z samego wyszukiwania.",
-};
-const REASONS = {
-  possible: "W kodzie nie ma na to pewnego śladu. To fragmenty najbliższe znaczeniem.",
-  account: "Pokazują to same repozytoria na koncie.",
-  unseen: "O tym trzeba napisać w CV.",
-  missing: "W kodzie nic na to nie wskazuje.",
-};
-const PROBLEMS = {
-  unknown_account: "Nie ma takiego konta na GitHubie.",
-  github_limit: "GitHub chwilowo ogranicza liczbę pytań. Spróbuj za kilka minut.",
-  github_error: "GitHub teraz nie odpowiada. Spróbuj za chwilę.",
-  no_requirements: "W tym tekście nie widać wymagań. Wklej całą treść oferty.",
-  no_code: "Na tym koncie nie ma publicznego kodu.",
-  failed: "Coś poszło nie tak. Spróbuj jeszcze raz.",
-};
+import { at, button, make } from "./dom.js";
+import { additionsOf, letterOf, linesOf, offerOf, paint, plainOf, questionsOf } from "./paper.js";
+import { Report } from "./report.js";
+import { evidenceOf, Log, stepText } from "./screen.js";
+import { choose, language, t } from "./texts.js";
+import { hang, loosen, tie } from "./thread.js";
 
-const at = (id) => document.getElementById(id);
-const form = at("form");
-const button = form.querySelector("button");
-let rows, shown, running;
+const LONGEST_OFFER = 20_000;
+const LONGEST_LOGIN = 80;
+const wide = matchMedia("(min-width: 1000px)");
+const names = ["intro", "bench", "sheet", "tabs", "paper", "screen", "action"];
+const [intro, bench, sheet, tabs, paper, screen, action] = names.map(at);
+const typed = { offer: "", login: "", ...JSON.parse(sessionStorage.getItem("typed") ?? "{}") };
 
-function make(tag, name = "", ...content) {
-  const element = document.createElement(tag);
-  if (name) element.className = name;
-  element.append(...content);
-  return element;
+let mode = "example";
+let report = new Report();
+let current = null;
+let tab = "offer";
+let log = null;
+let running = null;
+let problem = "";
+let agreed = false;
+
+class Problem extends Error {}
+
+const marks = () => [...paper.querySelectorAll(".mark")];
+const stops = () => marks().filter((mark) => !mark.classList.contains("more"));
+
+function enter(next, { asks, answers, lead = "", hint = "", label }) {
+  mode = next;
+  intro.dataset.mode = next;
+  at("asks").textContent = asks;
+  at("answers").textContent = answers;
+  at("lead").textContent = lead;
+  at("hint").textContent = hint;
+  action.textContent = label;
 }
 
-function link(url, text) {
-  const element = make("a", "", text);
-  Object.assign(element, { href: url, target: "_blank", rel: "noopener" });
-  return element;
+function dock() {
+  if (mode === "running" && !wide.matches) sheet.before(screen);
+  else bench.append(screen);
 }
 
-function proof({ repo, path, line, start, code, url }) {
-  const block = make("pre");
-  block.tabIndex = 0;
-  code.forEach((text, number) => {
-    const row = make("span", start + number === line ? "proof" : "", text || " ");
-    row.dataset.line = start + number;
-    block.append(row);
+function seat(mark) {
+  const place = wide.matches ? null : mark.closest("li, p");
+  if (!place) dock();
+  else if (place.tagName === "LI") place.append(screen);
+  else place.after(screen);
+}
+
+function select(mark, { quiet = false } = {}) {
+  const before = mark.getBoundingClientRect().top;
+  current = { mark, point: Number(mark.dataset.point), proof: Number(mark.dataset.proof ?? 0) };
+  for (const other of marks()) other.removeAttribute("aria-current");
+  mark.setAttribute("aria-current", "true");
+  seat(mark);
+  showEvidence();
+  if (quiet) return;
+  const { state, text } = report.points.get(current.point);
+  at("spoken").textContent = `${t(state)}: ${text}`;
+  if (!wide.matches) scrollBy(0, mark.getBoundingClientRect().top - before);
+}
+
+function forget() {
+  current?.mark.removeAttribute("aria-current");
+  current = null;
+  loosen();
+  dock();
+}
+
+function unselect() {
+  const { mark } = current;
+  forget();
+  if (mode === "running") screen.replaceChildren(log.element);
+  else screen.hidden = true;
+  mark.focus({ preventScroll: true });
+}
+
+function walk(step) {
+  const all = stops();
+  const next = all[(all.indexOf(current.mark) + step + all.length) % all.length];
+  select(next);
+  next.scrollIntoView({ block: wide.matches ? "nearest" : "start", behavior: "smooth" });
+}
+
+function middle(code, row) {
+  const height = code.clientHeight;
+  const top = row.offsetTop - (height - row.offsetHeight) / 2;
+  const first = [...code.children].find(({ offsetTop }) => offsetTop >= top);
+  code.scrollTop = first === code.firstChild ? 0 : first.offsetTop;
+}
+
+function showEvidence() {
+  const point = report.points.get(current.point);
+  const all = stops();
+  const held = [...screen.querySelectorAll("button")].indexOf(document.activeElement);
+  const pick = (number) => {
+    current.proof = number;
+    showEvidence();
+  };
+  const place = { number: Math.max(0, all.indexOf(current.mark)) + 1, total: all.length };
+  const evidence = evidenceOf(report, point, current.proof, { pick, walk, close: unselect, place });
+  evidence.classList.toggle("over", mode === "running");
+  screen.hidden = false;
+  screen.replaceChildren(evidence);
+  if (held >= 0) screen.querySelectorAll("button")[held]?.focus({ preventScroll: true });
+  const [hit, code] = [evidence.querySelector(".hit"), evidence.querySelector(".code")];
+  if (hit) middle(code, hit);
+  tie(current.mark, hit ?? evidence.querySelector(".trail, .verdict"), point.state);
+}
+
+function filter(verdict) {
+  const same = paper.dataset.only === verdict;
+  if (same) delete paper.dataset.only;
+  else paper.dataset.only = verdict;
+  for (const choice of paper.querySelectorAll(".legend button")) {
+    choice.setAttribute("aria-pressed", String(!same && choice.dataset.verdict === verdict));
+  }
+  const first = marks().find((mark) => mark.classList.contains(verdict));
+  if (!same && first && wide.matches) select(first);
+}
+
+const PAGES = {
+  offer: () => offerOf(report, filter),
+  add: () => additionsOf(report),
+  letter: () => letterOf(report),
+  questions: () => questionsOf(report),
+};
+
+function drawTabs() {
+  const present = Object.keys(PAGES).filter((name) => name === "offer" || report.advice?.[name].length);
+  tabs.hidden = present.length < 2;
+  tabs.setAttribute("aria-label", t("tabs"));
+  paper.role = tabs.hidden ? null : "tabpanel";
+  const choices = present.map((name) => {
+    const choice = button("", t(`tab_${name}`), () => turn(name));
+    choice.id = `tab-${name}`;
+    choice.role = "tab";
+    choice.dataset.tab = name;
+    choice.tabIndex = name === tab ? 0 : -1;
+    choice.setAttribute("aria-controls", "paper");
+    choice.setAttribute("aria-selected", String(name === tab));
+    return choice;
   });
-  return make("figure", "", make("figcaption", "", link(url, `${repo}/${path}`), `, linia ${line}`), block);
+  tabs.replaceChildren(...choices);
+  paper.setAttribute("aria-labelledby", `tab-${tab}`);
 }
 
-function reasonOf({ verdict, reason, seen, absent }) {
-  const parts = [reason];
-  if (!reason && verdict !== "possible" && seen.length) parts.push(`W kodzie jest: ${seen.join(", ")}.`);
-  if (absent.length) parts.push(`Nie ma śladu: ${absent.join(", ")}.`);
-  return parts.filter(Boolean).join(" ") || (REASONS[verdict] ?? "");
+function drawPaper(look = "") {
+  delete paper.dataset.only;
+  paper.className = `paper ${tab} ${look}`;
+  paper.replaceChildren(...PAGES[tab]());
+  if (tab === "offer" && report.note) paper.querySelector(".legend").after(make("p", "note", t(report.note)));
+  marks().forEach((mark, number) => mark.style.setProperty("--turn", number));
 }
 
-function addRows(requirements) {
-  for (const kind of Object.keys(KINDS)) {
-    const own = requirements.filter((wanted) => wanted.kind === kind);
-    if (!own.length) continue;
-    const list = make("ul");
-    for (const { id, text } of own) {
-      const state = make("p", "state", "W kolejce");
-      const body = make("div", "body");
-      const item = make("li", "waiting", make("h4", "", text), state, body);
-      rows.set(id, { item, state, body, verdict: null });
-      list.append(item);
-    }
-    at("groups").append(make("section", "group", make("h3", "", KINDS[kind]), list));
-  }
+function drawReport() {
+  const kept = marks().find((mark) => Number(mark.dataset.point) === current?.point) && current.point;
+  forget();
+  drawTabs();
+  drawPaper("fresh");
+  const again = marks().find((mark) => Number(mark.dataset.point) === kept);
+  const first = marks().find((mark) => mark.classList.contains("found")) ?? marks()[0];
+  if (again ?? (wide.matches && first)) select(again ?? first, { quiet: true });
+  else screen.hidden = true;
 }
 
-function showFilters() {
-  const counts = {};
-  for (const { verdict } of rows.values()) if (verdict) counts[verdict] = (counts[verdict] ?? 0) + 1;
-  const buttons = Object.keys(VERDICTS)
-    .filter((verdict) => counts[verdict])
-    .map((verdict) => {
-      const choice = make("button", verdict, `${VERDICTS[verdict]} `, make("b", "", String(counts[verdict])));
-      choice.type = "button";
-      choice.setAttribute("aria-pressed", String(shown === verdict));
-      choice.addEventListener("click", () => {
-        shown = shown === verdict ? null : verdict;
-        showFilters();
-      });
-      return choice;
-    });
-  at("filters").replaceChildren(...buttons);
-  for (const { item, verdict } of rows.values()) item.hidden = Boolean(shown) && verdict !== shown;
-  for (const group of document.querySelectorAll(".group")) {
-    group.hidden = [...group.querySelectorAll("li")].every((item) => item.hidden);
-  }
+function turn(name) {
+  tab = name;
+  forget();
+  drawReport();
+  const { left, width } = at(`tab-${name}`).getBoundingClientRect();
+  tabs.scrollBy({ left: left + width / 2 - innerWidth / 2, behavior: "smooth" });
 }
 
-function progress() {
-  const done = [...rows.values()].filter(({ verdict }) => verdict).length;
-  at("message").textContent = done < rows.size ? `Sprawdzone: ${done} z ${rows.size}` : "Piszę podsumowanie…";
+async function showExample() {
+  running?.abort();
+  enter("example", { asks: t("asks"), answers: t("answers"), lead: t("lead"), label: t("start") });
+  tab = "offer";
+  const events = await (await fetch(`example-${language()}.json`)).json();
+  if (mode !== "example") return;
+  report = new Report(events);
+  current = null;
+  at("hint").textContent = t("hint", report.account);
+  drawReport();
 }
 
-function letterOf(text, proofs) {
-  const paragraph = make("p");
-  let plain = "";
-  for (const part of text.split(/(\s*\[\d+\])/)) {
-    const number = part.match(/^\s*\[(\d+)\]$/)?.[1];
-    if (!number) {
-      paragraph.append(part);
-      plain += part;
-      continue;
-    }
-    const { name, url } = proofs[number - 1];
-    const mark = link(url, number);
-    mark.title = name;
-    paragraph.append(make("sup", "", mark));
-    plain += ` (${url})`;
-  }
-  return [paragraph, plain];
-}
-
-function copyButton(text) {
-  const copy = make("button", "copy", "Skopiuj z linkami");
-  copy.type = "button";
-  copy.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(text);
-    copy.textContent = "Skopiowane";
-    setTimeout(() => (copy.textContent = "Skopiuj z linkami"), 2000);
+function named(name, label, input) {
+  Object.assign(input, { id: name, name, value: typed[name], required: true });
+  input.addEventListener("input", () => {
+    typed[name] = input.value;
+    sessionStorage.setItem("typed", JSON.stringify(typed));
   });
-  return copy;
+  const text = make("label", "", label);
+  text.htmlFor = name;
+  return text;
 }
 
-const on = {
-  note: ({ code }) => {
-    at("note").textContent = NOTES[code];
-    at("note").hidden = false;
+function consent() {
+  const box = Object.assign(make("input"), { type: "checkbox", required: true, checked: agreed });
+  box.addEventListener("change", () => (agreed = box.checked));
+  return make("label", "allowed", box, make("span", "", t("allowed")));
+}
+
+function showForm() {
+  running?.abort();
+  enter("form", { asks: t("form_asks"), answers: t("form_answers"), label: t("to_example") });
+  forget();
+  tab = "offer";
+  tabs.hidden = true;
+  paper.role = null;
+  paper.removeAttribute("aria-labelledby");
+  const offer = Object.assign(make("textarea"), { maxLength: LONGEST_OFFER, placeholder: t("offer_placeholder") });
+  paper.className = "paper writing";
+  paper.replaceChildren(named("offer", t("offer_label"), offer), offer);
+  const login = Object.assign(make("input"), { maxLength: LONGEST_LOGIN, autocomplete: "off", spellcheck: false });
+  login.setAttribute("autocapitalize", "none");
+  const told = make("p", "problem", problem && t(problem));
+  told.role = "alert";
+  const more = make("a", "", t("data_link"));
+  more.href = "#data";
+  more.addEventListener("click", (event) => {
+    event.preventDefault();
+    at("data").scrollIntoView({ behavior: "smooth" });
+  });
+  const rows = [
+    named("login", t("login_label"), login),
+    make("div", "address", make("span", "", "github.com/"), login),
+    consent(),
+    told,
+    Object.assign(make("button", "go", t("submit")), { type: "submit" }),
+    make("p", "small", t("duration")),
+    make("p", "small", `${t("data_short")} `, more, "."),
+  ];
+  screen.hidden = false;
+  screen.replaceChildren(make("div", "asking", ...rows));
+}
+
+function showWork() {
+  problem = "";
+  enter("running", { asks: t("form_asks"), answers: t("running_answers"), label: t("stop") });
+  report = new Report();
+  forget();
+  paper.className = "paper reading";
+  paper.replaceChildren(...linesOf(plainOf(typed.offer)));
+  log = new Log();
+  screen.replaceChildren(log.element);
+  log.add("told", t("log_offer"));
+  log.add("told", t("log_code", { login: typed.login.trim() }));
+}
+
+function showReport() {
+  const { login } = report.account;
+  enter("report", { asks: t("form_asks"), answers: login, hint: t("read", report.account), label: t("again") });
+  drawReport();
+}
+
+function refresh(id) {
+  const point = report.points.get(id);
+  for (const mark of paper.querySelectorAll(`[data-point="${id}"]`)) paint(mark, point.state);
+  if (current?.point === id) showEvidence();
+  return point;
+}
+
+const ON = {
+  offer({ requirements }) {
+    drawPaper();
+    log.add("told", t("log_points", { number: requirements.length }));
   },
-  offer: ({ title, requirements }) => {
-    at("title").textContent = title || "Wymagania z oferty";
-    addRows(requirements);
-    at("report").hidden = false;
-    at("message").textContent = "Czytam publiczny kod…";
-    if (innerWidth <= 900) at("report").scrollIntoView({ behavior: "smooth" });
-  },
-  account: ({ login, files, repositories }) => {
-    at("account").textContent = `Konto ${login}. Przeczytane pliki: ${files}, repozytoria: ${repositories}.`;
-  },
-  step: ({ id, action, text }) => {
-    const { state, item } = rows.get(id);
-    item.className = "working";
-    state.replaceChildren(`${STEPS[action]}: `, make("span", "", text));
-  },
-  verdict: (event) => {
-    const row = rows.get(event.id);
-    row.verdict = event.verdict;
-    row.item.className = event.verdict;
-    row.state.textContent = VERDICTS[event.verdict];
-    const reason = reasonOf(event);
-    const [first, ...others] = event.proofs.map(proof);
-    row.body.replaceChildren();
-    if (reason) row.body.append(make("p", "", reason));
-    if (first) row.body.append(first);
-    if (others.length) {
-      row.body.append(make("details", "", make("summary", "", `Więcej miejsc: ${others.length}`), ...others));
-    }
-    showFilters();
-    progress();
-  },
-  advice: ({ add, letter, questions, proofs }) => {
-    const parts = [];
-    if (add.length) {
-      const items = add.map(({ repository, what, point }) => {
-        const about = rows.get(point)?.item.querySelector("h4").textContent;
-        return make("li", "", make("strong", "", repository), make("p", "", what), make("small", "", `Pokaże: ${about}`));
-      });
-      parts.push(make("section", "", make("h3", "", "Co warto dobudować"), make("ol", "", ...items)));
-    }
-    if (letter) {
-      const [paragraph, plain] = letterOf(letter, proofs);
-      parts.push(make("section", "letter", make("h3", "", "Tekst do aplikacji"), paragraph, copyButton(plain)));
-    }
-    if (questions.length) {
-      const items = questions.map(({ question, proof: number }) => {
-        const { name, url } = proofs[number - 1];
-        return make("li", "", make("p", "", question), make("small", "", link(url, name)));
-      });
-      parts.push(make("section", "", make("h3", "", "O co mogą zapytać na rozmowie"), make("ol", "", ...items)));
-    }
-    at("advice").replaceChildren(...parts);
-  },
-  problem: ({ code }) => {
-    at("report").hidden = true;
-    throw new Error(PROBLEMS[code] ?? PROBLEMS.failed);
-  },
-  done: () => {
-    at("message").textContent = "Gotowe.";
+  account: (event) => log.add("told", t("log_read", event)),
+  note: ({ code }) => log.add("told", t(code)),
+  step: (event) => log.add("step", refresh(event.id).text, stepText(event)),
+  verdict({ id }) {
+    const { state, text } = refresh(id);
+    log.add(state, text, t(state));
+    if ([...report.points.values()].every(({ verdict }) => verdict)) log.add("told", t("log_advice"));
   },
 };
 
-async function* events(response) {
+function fail(code) {
+  throw new Problem(code);
+}
+
+async function* events(order, signal) {
+  const request = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(order),
+    signal,
+  };
+  const response = await fetch("/api/analyses", request).catch(() => fail("offline"));
+  if (!response.ok) fail("failed");
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = "";
   for (;;) {
-    const { value, done } = await reader.read();
+    const { value, done } = await reader.read().catch(() => fail("broken"));
     if (done) return;
     const lines = (rest + value).split("\n");
     rest = lines.pop();
@@ -217,35 +301,91 @@ async function* events(response) {
   }
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  running?.abort();
-  running = new AbortController();
-  rows = new Map();
-  shown = null;
-  button.disabled = true;
-  at("report").hidden = true;
-  at("note").hidden = true;
-  for (const id of ["groups", "filters", "advice", "account"]) at(id).replaceChildren();
-  at("message").textContent = "Czytam ofertę…";
-  let finished = false;
+async function analyse() {
+  showWork();
+  scrollTo({ top: 0, behavior: "smooth" });
+  const stopper = new AbortController();
+  running = stopper;
   try {
-    const response = await fetch("/api/analyses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ login: form.login.value, offer: form.offer.value }),
-      signal: running.signal,
-    });
-    if (!response.ok) throw new Error(PROBLEMS.failed);
-    for await (const told of events(response)) {
-      on[told.type]?.(told);
-      finished ||= told.type === "done";
+    for await (const event of events({ ...typed, language: language(), allowed: agreed }, stopper.signal)) {
+      if (event.type === "problem") fail(event.code);
+      report.take(event);
+      ON[event.type]?.(event);
     }
-    if (!finished) throw new Error("Połączenie zostało przerwane. Spróbuj jeszcze raz.");
+    if (!report.done) fail("broken");
+    showReport();
   } catch (error) {
-    at("message").textContent = error instanceof TypeError ? "Brak połączenia z programem." : error.message;
-    at("message").scrollIntoView({ block: "nearest" });
-  } finally {
-    button.disabled = false;
+    if (stopper.signal.aborted) return;
+    problem = error instanceof Problem ? error.message : "failed";
+    showForm();
+    if (!(error instanceof Problem)) throw error;
   }
+}
+
+function translate() {
+  document.documentElement.lang = language();
+  document.title = t("page_title");
+  document.querySelector('meta[name="description"]').content = t("description");
+  at("languages").setAttribute("aria-label", t("language"));
+  for (const element of document.querySelectorAll("[data-text]")) element.textContent = t(element.dataset.text);
+  for (const choice of at("languages").children) {
+    choice.setAttribute("aria-pressed", String(choice.lang === language()));
+  }
+}
+
+const SHOW = { example: showExample, form: showForm, report: showReport };
+
+const ACTIONS = {
+  example: () => (location.hash = "own"),
+  form: () => (location.hash = ""),
+  running: showForm,
+  report: showForm,
+};
+
+function route() {
+  problem = "";
+  if (location.hash === "#own") showForm();
+  else showExample();
+}
+
+bench.addEventListener("submit", (event) => {
+  event.preventDefault();
+  analyse();
 });
+
+bench.addEventListener("click", (event) => {
+  const mark = event.target.closest(".mark");
+  if (!mark) return;
+  event.preventDefault();
+  if (mark === current?.mark && !wide.matches) unselect();
+  else select(mark);
+});
+
+tabs.addEventListener("keydown", (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step) return;
+  const all = [...tabs.children];
+  const place = all.findIndex(({ dataset }) => dataset.tab === tab);
+  turn(all[(place + step + all.length) % all.length].dataset.tab);
+  at(`tab-${tab}`).focus({ preventScroll: true });
+});
+
+for (const choice of at("languages").children) {
+  choice.addEventListener("click", () => {
+    choose(choice.lang);
+    translate();
+    SHOW[mode]?.();
+  });
+}
+
+action.addEventListener("click", () => ACTIONS[mode]());
+addEventListener("hashchange", route);
+wide.addEventListener("change", () => {
+  if (current) select(current.mark, { quiet: true });
+  else if (mode === "example" || mode === "report") drawReport();
+  else dock();
+});
+
+translate();
+hang(bench);
+route();

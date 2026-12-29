@@ -1,14 +1,15 @@
 import asyncio
+import hmac
 import json
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Literal
+from typing import Annotated, Literal
 from weakref import WeakValueDictionary
 
-from fastapi import FastAPI
-from fastapi.responses import FileResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from requisight.analysis import Analysis, mark_of
@@ -19,9 +20,12 @@ from requisight.reader import reader
 from requisight.search import Shelf
 from requisight.settings import Settings
 from requisight.store import Store, open_store
+from requisight.visitor import address_of, visitor_of
 
 PAGE = PACKAGE / "page"
 HOUR = 3_600
+MOST_ANALYSES = 20
+BEHIND_PROXY = bool(os.environ.get("VERCEL"))
 log = logging.getLogger("requisight")
 
 reading: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
@@ -31,6 +35,7 @@ class Order(BaseModel):
     login: str = Field(min_length=1, max_length=80)
     offer: str = Field(min_length=3, max_length=20_000)
     language: Literal["pl", "en"] = "pl"
+    allowed: Literal[True] = Field(description="The account is yours or its owner agreed to the analysis")
 
 
 async def clean(store: Store) -> None:
@@ -70,21 +75,26 @@ async def shelf_for(login: str) -> Shelf:
         return await asyncio.to_thread(store.keep_shelf, shelf)
 
 
-async def model_for_today() -> tuple[Llm | None, str]:
+async def model_for(number: int) -> tuple[Llm | None, str]:
     settings: Settings = app.state.settings
     if not (settings.account and settings.token):
         return None, "no_key"
+    if number > settings.offers:
+        return None, "your_limit"
     if await asyncio.to_thread(app.state.store.spent) >= settings.neurons:
         return None, "ai_limit"
     return Llm(app.state.http, settings.model), ""
 
 
-async def events_for(order: Order) -> AsyncIterator[dict]:
+async def events_for(order: Order, visitor: str) -> AsyncIterator[dict]:
     store: Store = app.state.store
     try:
         login = login_from(order.login)
     except UnknownAccount:
         yield {"type": "problem", "code": "unknown_account"}
+        return
+    if login.lower() in app.state.settings.blocked:
+        yield {"type": "problem", "code": "blocked_account"}
         return
     mark = mark_of(login, order.offer, order.language)
     kept = await asyncio.to_thread(store.report, mark)
@@ -92,26 +102,29 @@ async def events_for(order: Order) -> AsyncIterator[dict]:
         for event in kept:
             yield event
         return
-    llm, note = await model_for_today()
+    number = await asyncio.to_thread(store.visit, visitor) if visitor else 0
+    if number > MOST_ANALYSES:
+        yield {"type": "problem", "code": "too_many"}
+        return
+    llm, note = await model_for(number)
     if note:
         yield {"type": "note", "code": note}
     analysis = Analysis(login, order.offer, order.language, llm, shelf_for)
     told = []
     try:
         async for event in analysis.events():
-            if event["type"] != "step":
-                told.append(event)
+            told.append(event)
             yield event
     finally:
         if llm and llm.neurons:
-            asyncio.get_running_loop().run_in_executor(None, store.spend, llm.neurons)
+            await asyncio.shield(asyncio.to_thread(store.spend, llm.neurons))
     if analysis.whole and told and told[-1]["type"] == "done":
         await asyncio.to_thread(store.keep_report, mark, login, told)
 
 
-async def lines_for(order: Order) -> AsyncIterator[str]:
+async def lines_for(order: Order, visitor: str) -> AsyncIterator[str]:
     try:
-        async for event in events_for(order):
+        async for event in events_for(order, visitor):
             yield json.dumps(event, ensure_ascii=False) + "\n"
     except Exception:
         log.exception("The answer broke off")
@@ -119,9 +132,19 @@ async def lines_for(order: Order) -> AsyncIterator[str]:
 
 
 @app.post("/api/analyses")
-async def analyse(order: Order) -> StreamingResponse:
+async def analyse(order: Order, request: Request) -> StreamingResponse:
+    visitor = visitor_of(address_of(request, BEHIND_PROXY), app.state.settings.token)
     headers = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
-    return StreamingResponse(lines_for(order), media_type="application/x-ndjson", headers=headers)
+    return StreamingResponse(lines_for(order, visitor), media_type="application/x-ndjson", headers=headers)
+
+
+@app.get("/api/clean", include_in_schema=False)
+def clean_now(authorization: Annotated[str, Header()] = "") -> dict[str, str]:
+    secret = app.state.settings.cleaning
+    if not secret or not hmac.compare_digest(authorization.encode(), f"Bearer {secret}".encode()):
+        raise HTTPException(401)
+    app.state.store.clean()
+    return {"status": "clean"}
 
 
 @app.get("/api/health")
@@ -129,9 +152,4 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/", include_in_schema=False)
-def index() -> FileResponse:
-    return FileResponse(PAGE / "index.html")
-
-
-app.mount("/", StaticFiles(directory=PAGE), name="page")
+app.frontend("/", directory=PAGE)

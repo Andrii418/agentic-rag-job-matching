@@ -9,13 +9,15 @@ from requisight import github
 from requisight.github import LimitReached, UnknownAccount, login_from, own_files, read_account
 
 REPO = {"fork": False, "default_branch": "main"}
+SMALL, LARGE = b"5" * 40, "1a" * 20
 
 
-def zipped(files):
+def zipped(files, comment=SMALL):
     memory = io.BytesIO()
     with zipfile.ZipFile(memory, "w") as pack:
         for path, text in files.items():
             pack.writestr(f"small-main/{path}", text)
+        pack.comment = comment
     return memory.getvalue()
 
 
@@ -37,14 +39,16 @@ def answer(request):
         return httpx.Response(
             200, content=zipped({"app.py": "print(1)\n", "node_modules/a.js": "a()\n", "photo.png": "x"})
         )
-    if address == "api.github.com/repos/someone/large/git/trees/main":
+    if address == "api.github.com/repos/someone/large/git/ref/heads/main":
+        return httpx.Response(200, json={"object": {"sha": LARGE}})
+    if address == f"api.github.com/repos/someone/large/git/trees/{LARGE}":
         tree = [
             {"type": "blob", "path": "src/index.ts", "size": 40, "sha": "1"},
             {"type": "blob", "path": "src/lost.ts", "size": 40, "sha": "1"},
             {"type": "tree", "path": "src"},
         ]
         return httpx.Response(200, json={"tree": tree})
-    if address == "raw.githubusercontent.com/someone/large/main/src/index.ts":
+    if address == f"raw.githubusercontent.com/someone/large/{LARGE}/src/index.ts":
         return httpx.Response(200, text="export const answer = 42;\n")
     return httpx.Response(404)
 
@@ -71,9 +75,14 @@ def test_wrong_login_is_refused(text):
 
 def test_account_is_read_without_forks_and_borrowed_files(offline):
     account = asyncio.run(read_account("someone"))
-    files = {(source.repo, source.path) for source in account.sources}
-    assert files == {("small", "app.py"), ("large", "src/index.ts")}
+    files = {(source.repo, source.path, source.version) for source in account.sources}
+    assert files == {("small", "app.py", SMALL.decode()), ("large", "src/index.ts", LARGE)}
     assert account.about == {"small": "Prices of toys", "large": ""}
+
+
+def test_archive_without_a_commit_is_linked_by_its_branch():
+    sources = github.unpack(zipped({"app.py": "print(1)\n"}, b"made by hand"), REPO | {"name": "small"})
+    assert [source.version for source in sources] == ["main"]
 
 
 def test_missing_account_and_limit_are_told_apart(offline):

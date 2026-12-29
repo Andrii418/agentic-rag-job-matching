@@ -6,7 +6,10 @@ from functools import lru_cache
 from requisight.paths import PACKAGE
 
 WORD = re.compile(r"[\w+#./-]*[\w+#]")
-POLISH = re.compile(r"(?i)[ąćęłńóśźż]|\b(?:i|oraz|lub|w|we|z|ze|na|do|przez|jest|się|dla|po|od|nie|jak)\b")
+POLISH = re.compile(r"(?i)\b(?:\w*[ąćęłńóśźż]\w*|i|oraz|lub|w|z|ze|na|przez|jest|dla|po|od|nie|jak)\b")
+ENGLISH = re.compile(
+    r"(?i)\b(?:the|and|of|with|for|in|you|your|our|is|are|will|or|at|an|as|be|by|from|that|this|have|what)\b"
+)
 SHORTEST = 2
 
 
@@ -46,6 +49,11 @@ def glossary() -> Glossary:
     )
 
 
+def is_polish(text: str) -> bool:
+    signs = len(POLISH.findall(text))
+    return signs > 0 and signs >= len(ENGLISH.findall(text))
+
+
 def translated(text: str) -> tuple[str, bool]:
     words = [(word, glossary().translate(word)) for word in WORD.findall(text)]
     kept = [word if english is None else english for word, english in words]
@@ -53,7 +61,7 @@ def translated(text: str) -> tuple[str, bool]:
 
 
 def to_english(text: str) -> str:
-    if not POLISH.search(text):
+    if not is_polish(text):
         return text
     english, changed = translated(text)
     return english if changed else text

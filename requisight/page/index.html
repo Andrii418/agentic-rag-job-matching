@@ -3,40 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Requisight</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <title>Requisight: oferta pyta, Twój kod odpowiada</title>
+  <meta name="description" content="Wklej ofertę pracy i zobacz w publicznych repozytoriach linie kodu, które spełniają kolejne wymagania.">
+  <meta name="theme-color" content="#12331f">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="paper.js">
+  <link rel="modulepreload" href="screen.js">
+  <link rel="modulepreload" href="thread.js">
+  <script src="page.js" type="module"></script>
 </head>
 <body>
   <header class="top">
-    <img src="icon.svg" alt="" width="32" height="32">
-    <strong>Requisight</strong>
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">Requisight</a>
+    <nav>
+      <a class="source" href="https://github.com/Andrii418/agentic-rag-job-matching" target="_blank" rel="noopener" data-text="source_code">Kod na GitHubie</a>
+      <div class="languages" id="languages" role="group" aria-label="Język strony">
+        <button type="button" lang="pl" aria-label="Polski">PL</button>
+        <button type="button" lang="en" aria-label="English">EN</button>
+      </div>
+    </nav>
   </header>
   <main>
-    <section class="ask">
-      <h1>Wklej ofertę pracy i zobacz, co z niej masz w swoim kodzie</h1>
-      <form id="form">
-        <label for="login">Twój login na GitHubie</label>
-        <input id="login" name="login" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="80">
-        <label for="offer">Treść oferty</label>
-        <textarea id="offer" name="offer" required maxlength="20000" aria-describedby="hint"></textarea>
-        <p id="hint">Skopiuj całe ogłoszenie, razem z obowiązkami i wymaganiami.</p>
-        <button type="submit">Sprawdź ofertę</button>
-        <p id="message" role="status"></p>
-      </form>
-      <p class="data">Ofertę i fragmenty publicznego kodu czyta model językowy w Cloudflare, który ich nie zapisuje. Pobrany kod jest usuwany najpóźniej po dobie.</p>
-    </section>
-    <section class="report" id="report" aria-live="off" hidden>
-      <div class="head">
-        <h2 id="title"></h2>
-        <p id="account"></p>
-        <div id="filters" class="filters" role="group" aria-label="Pokaż wymagania"></div>
+    <section class="intro" id="intro" data-mode="example">
+      <h1><span class="asks" id="asks">Oferta pyta.</span> <span class="answers" id="answers">Twój kod odpowiada.</span></h1>
+      <p id="lead">Wklej ogłoszenie o pracę, a Requisight znajdzie w publicznych repozytoriach linie, które spełniają kolejne wymagania. Powie też wprost, czego brakuje.</p>
+      <div class="actions">
+        <p id="hint"></p>
+        <button class="go" id="action" type="button">Sprawdź swoją ofertę</button>
       </div>
-      <p id="note" class="note" hidden></p>
-      <div id="groups"></div>
-      <div id="advice" class="advice"></div>
     </section>
+    <form class="bench" id="bench">
+      <section class="sheet" id="sheet">
+        <div class="tabs" id="tabs" role="tablist" hidden></div>
+        <article class="paper" id="paper"></article>
+      </section>
+      <aside class="screen" id="screen"></aside>
+    </form>
+    <p class="spoken" id="spoken" role="status"></p>
   </main>
-  <script src="page.js" type="module"></script>
+  <footer>
+    <section>
+      <h2 data-text="whom_title">Dla kogo</h2>
+      <p data-text="whom"></p>
+    </section>
+    <section id="data">
+      <h2 data-text="data_title">Co dzieje się z danymi</h2>
+      <p data-text="data"></p>
+    </section>
+    <section>
+      <h2 data-text="contact_title">Kontakt</h2>
+      <p data-text="contact"></p>
+      <ul>
+        <li><a href="https://github.com/Andrii418/agentic-rag-job-matching/issues" target="_blank" rel="noopener" data-text="contact_link">Zgłoszenia na GitHubie</a></li>
+        <li><a href="https://github.com/Andrii418/agentic-rag-job-matching" target="_blank" rel="noopener" data-text="source_code">Kod na GitHubie</a></li>
+        <li><a href="https://andrii418.github.io/Portfolio/" target="_blank" rel="noopener" data-text="author">Autor: Andrii Torianyk</a></li>
+      </ul>
+    </section>
+  </footer>
 </body>
 </html>

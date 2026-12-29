@@ -16,7 +16,9 @@ from requisight.paths import PACKAGE
 from requisight.search import Model, Shelf
 
 SCHEMA = PACKAGE / "schema.sql"
-FRESH = "read_at > now() - interval '23 hours'"
+FRESH = "read_at > now() - interval '11 hours'"
+MOST_ACCOUNTS = 20
+OLDEST = "delete from accounts where login in (select login from accounts order by read_at desc offset %s)"
 
 
 class Store(Protocol):
@@ -31,6 +33,8 @@ class Store(Protocol):
     def spent(self) -> float: ...
 
     def spend(self, neurons: float) -> None: ...
+
+    def visit(self, visitor: str) -> int: ...
 
     def clean(self) -> None: ...
 
@@ -48,6 +52,7 @@ class Memory:
         self.shelves: OrderedDict[str, tuple[float, Shelf]] = OrderedDict()
         self.reports: dict[str, tuple[str, list[dict]]] = {}
         self.spending: dict[str, float] = {}
+        self.visits: dict[tuple[str, str], int] = {}
 
     def shelf(self, login: str) -> Shelf | None:
         self.clean()
@@ -78,6 +83,12 @@ class Memory:
 
     def spend(self, neurons: float) -> None:
         self.spending = {today(): self.spent() + neurons}
+
+    def visit(self, visitor: str) -> int:
+        day = today()
+        self.visits = {key: number for key, number in self.visits.items() if key[0] == day}
+        self.visits[day, visitor] = self.visits.get((day, visitor), 0) + 1
+        return self.visits[day, visitor]
 
     def clean(self) -> None:
         now = time.monotonic()
@@ -128,7 +139,7 @@ class Database:
             if not account:
                 return None
             files = link.execute(
-                "select repo, path, body, branch from files where login = %s order by number", (login,)
+                "select repo, path, body, version from files where login = %s order by number", (login,)
             ).fetchall()
             parts = link.execute(
                 "select file, first, last, signs from fragments where login = %s order by number", (login,)
@@ -156,15 +167,16 @@ class Database:
                 "insert into accounts (login, name, about) values (%s, %s, %s)",
                 (login, shelf.login, Jsonb(shelf.about)),
             )
-            with cursor.copy("copy files (login, number, repo, branch, path, body) from stdin") as copy:
+            with cursor.copy("copy files (login, number, repo, version, path, body) from stdin") as copy:
                 for number, source in enumerate(shelf.sources):
-                    copy.write_row((login, number, source.repo, source.branch, source.path, source.text))
+                    copy.write_row((login, number, source.repo, source.version, source.path, source.text))
             columns = "login, number, file, first, last, signs, vector"
             with cursor.copy(f"copy fragments ({columns}) from stdin with (format binary)") as copy:
                 copy.set_types(["text", "int4", "int4", "int4", "int4", "jsonb", "halfvec"])
                 for number, (piece, vector) in enumerate(zip(shelf.fragments, shelf.vectors.table, strict=True)):
                     place = (login, number, numbers[piece.source.name], piece.start, piece.stop)
                     copy.write_row((*place, Jsonb(found[number]), HalfVector(vector)))
+            cursor.execute(OLDEST, (MOST_ACCOUNTS,))
         return replace(shelf, vectors=Stored(self.pool, login))
 
     def report(self, mark: str) -> list[dict] | None:
@@ -195,9 +207,19 @@ class Database:
                 (today(), neurons),
             )
 
+    def visit(self, visitor: str) -> int:
+        with self.pool.connection() as link:
+            row = link.execute(
+                "insert into visits (day, visitor, number) values (%s, %s, 1) "
+                "on conflict (day, visitor) do update set number = visits.number + 1 returning number",
+                (today(), visitor),
+            ).fetchone()
+        return row[0]
+
     def clean(self) -> None:
         with self.pool.connection() as link:
             link.execute(f"delete from accounts where not {FRESH}")
+            link.execute("delete from visits where day < %s", (today(),))
             link.execute("delete from spending where day < %s::date - 30", (today(),))
 
     def close(self) -> None:

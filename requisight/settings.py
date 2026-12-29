@@ -7,6 +7,7 @@ from requisight.paths import ROOT
 ENV_FILE = ROOT / ".env"
 MODEL_NAME = "@cf/google/gemma-4-26b-a4b-it"
 DAILY_NEURONS = 9_500
+OFFERS_A_DAY = 3
 
 
 def from_file(file: Path) -> dict[str, str]:
@@ -25,6 +26,9 @@ class Settings:
     neurons: float = DAILY_NEURONS
     database: str = ""
     github: str = ""
+    offers: int = OFFERS_A_DAY
+    blocked: frozenset[str] = frozenset()
+    cleaning: str = ""
 
     @classmethod
     def read(cls, file: Path | None = None) -> "Settings":
@@ -36,4 +40,7 @@ class Settings:
             neurons=float(values.get("DAILY_NEURONS") or DAILY_NEURONS),
             database=values.get("DATABASE_URL", ""),
             github=values.get("GITHUB_TOKEN", ""),
+            offers=int(values.get("OFFERS_A_DAY") or OFFERS_A_DAY),
+            blocked=frozenset(values.get("BLOCKED_LOGINS", "").lower().replace(",", " ").split()),
+            cleaning=values.get("CRON_SECRET", ""),
         )

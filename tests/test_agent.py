@@ -19,7 +19,7 @@ def judge(shelf, scripted):
     def run(answer, wanted=RETRY, shelf=shelf):
         steps = []
 
-        async def tell(number, action, text):
+        async def tell(number, action, text, found):
             steps.append((number, action, text))
 
         llm = scripted(answer)

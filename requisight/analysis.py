@@ -9,6 +9,7 @@ from requisight.agent import Agent, Judgement, from_search, settled
 from requisight.github import GitHubError, LimitReached, UnknownAccount
 from requisight.llm import KeyRefused, LimitUsedUp, Llm, ModelError
 from requisight.offer import Offer, Requirement, read_offer, without_model
+from requisight.paper import laid_out
 from requisight.search import Answer, Shelf
 
 AGENTS = 8
@@ -109,7 +110,8 @@ class Analysis:
         if not offer.requirements:
             raise NothingToCheck
         rows = [{"id": wanted.id, "text": wanted.text, "kind": wanted.kind} for wanted in offer.requirements]
-        await self.tell("offer", title=offer.title, requirements=rows)
+        lines = laid_out(self.text, offer.title, offer.requirements)
+        await self.tell("offer", title=offer.title, lines=lines, requirements=rows)
         return offer
 
     async def shelf(self) -> Shelf:
@@ -124,6 +126,7 @@ class Analysis:
     async def check(self, shelf: Shelf, wanted: Requirement, gate: asyncio.Semaphore) -> tuple[Requirement, Judgement]:
         async with gate:
             judgement = await self.judge(shelf, wanted)
+            proofs = await asyncio.to_thread(lambda: [proof.shown() for proof in judgement.proofs])
         await self.tell(
             "verdict",
             id=wanted.id,
@@ -131,7 +134,7 @@ class Analysis:
             reason=judgement.reason,
             seen=judgement.seen,
             absent=judgement.absent,
-            proofs=[proof.shown() for proof in judgement.proofs],
+            proofs=proofs,
         )
         return wanted, judgement
 
@@ -146,8 +149,8 @@ class Analysis:
                 await self.note_failure(error)
         return from_search(answer, self.language)
 
-    async def step(self, number: int, action: str, text: str) -> None:
-        await self.tell("step", id=number, action=action, text=text[:120])
+    async def step(self, number: int, action: str, text: str, found: int | None) -> None:
+        await self.tell("step", id=number, action=action, text=text[:120], found=found)
 
     async def note_failure(self, error: ModelError) -> None:
         log.warning("The language model did not answer: %s", error)
@@ -167,5 +170,5 @@ class Analysis:
             self.failures = MOST_FAILURES
             await self.note_failure(error)
             return
-        places = [{"name": f"{proof.source.name}:{proof.line + 1}", "url": proof.url} for proof in proofs]
+        places = [{"point": point, "proof": proof} for point, proof in proofs]
         await self.tell("advice", **advice.model_dump(), proofs=places)

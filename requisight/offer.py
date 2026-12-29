@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from requisight.llm import Llm, Tool
 from requisight.skills import Skill, skills
-from requisight.translate import POLISH
+from requisight.translate import is_polish
 
 LONGEST = 12_000
 MOST = 16
@@ -65,6 +65,7 @@ class Requirement:
     search: str
     kind: Kind
     visible: str
+    quote: str = ""
 
 
 @dataclass(frozen=True)
@@ -75,7 +76,7 @@ class Offer:
 
 
 def language_of(text: str) -> str:
-    return "pl" if len(POLISH.findall(text)) > 0.02 * len(TERM.findall(text)) else "en"
+    return "pl" if is_polish(text) else "en"
 
 
 def said(quote: str, offer: set[str]) -> bool:
@@ -109,7 +110,8 @@ async def read_offer(llm: Llm, text: str) -> Offer:
             continue
         seen.add(name.lower())
         where = visible(name, point.code, skills().mentioned(name))
-        requirements.append(Requirement(len(requirements), name, tidy(point.search) or name, point.kind, where))
+        search = tidy(point.search) or name
+        requirements.append(Requirement(len(requirements), name, search, point.kind, where, point.quote))
     return Offer(tidy(reading.title)[:120], language_of(text), requirements)
 
 
@@ -130,5 +132,5 @@ def without_model(text: str) -> Offer:
         if part.lower() in seen or not named or len(part) > 230 or len(requirements) == MOST:
             continue
         seen.add(part.lower())
-        requirements.append(Requirement(len(requirements), part, part, kind, visible(part, True, named)))
+        requirements.append(Requirement(len(requirements), part, part, kind, visible(part, True, named), part))
     return Offer(tidy(title), language_of(text), requirements)

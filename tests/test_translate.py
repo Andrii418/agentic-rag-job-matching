@@ -1,6 +1,6 @@
 import pytest
 
-from requisight.translate import to_english
+from requisight.translate import is_polish, to_english
 
 
 @pytest.mark.parametrize(
@@ -13,6 +13,19 @@ from requisight.translate import to_english
 )
 def test_words_known_to_programmers_are_translated(polish, english):
     assert to_english(polish) == english
+
+
+@pytest.mark.parametrize(
+    ("text", "polish"),
+    [
+        ("Praca z API i bazami danych", True),
+        ("We do what we like: Python, SQL and the cloud. You can do it from Łódź", False),
+        ("Kafka", False),
+        ("", False),
+    ],
+)
+def test_polish_is_told_from_english(text, polish):
+    assert is_polish(text) is polish
 
 
 @pytest.mark.parametrize("text", ["Retrying requests when a service fails", "Kafka", ""])

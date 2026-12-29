@@ -81,7 +81,7 @@ OPEN = Tool("open_file", "Shows more lines of one file.", Open)
 DECIDE = Tool("decide", "Gives the verdict and ends the work.", Decision)
 TOOLS = [SEARCH, FIND, OPEN, DECIDE]
 
-Tell = Callable[[int, str, str], Awaitable[None]]
+Tell = Callable[[int, str, str, int | None], Awaitable[None]]
 
 
 @dataclass(frozen=True)
@@ -193,13 +193,14 @@ class Agent:
         self.asked.add(mark)
         match asked:
             case Search(query=query):
-                await self.tell(self.wanted.id, "search", query)
+                await self.tell(self.wanted.id, "search", query, None)
                 return await asyncio.to_thread(self.search, query)
             case Find(text=text):
-                await self.tell(self.wanted.id, "find", text)
-                return await asyncio.to_thread(self.find, text)
+                total, done = await asyncio.to_thread(self.find, text)
+                await self.tell(self.wanted.id, "find", text, total)
+                return done
             case Open(file=file, line=line):
-                await self.tell(self.wanted.id, "open", file)
+                await self.tell(self.wanted.id, "open", file, None)
                 return self.open(file, line)
 
     def search(self, query: str) -> str:
@@ -210,10 +211,10 @@ class Agent:
             return "The closest fragments are above already. Similar words will not find anything more."
         return "\n".join(["The closest fragments, which may still have nothing to do with it:", *texts])
 
-    def find(self, text: str) -> str:
+    def find(self, text: str) -> tuple[int, str]:
         wanted = text.strip().lower()
         if len(wanted) < 2:
-            return "The text is too short."
+            return 0, "The text is too short."
         rows, total = [], 0
         for source in self.shelf.sources:
             if wanted not in source.text.lower():
@@ -223,7 +224,7 @@ class Agent:
                     total += 1
                     if len(rows) < MOST_MATCHES:
                         rows.append(f"{source.name}, {number + 1}| {line.strip()[:WIDEST]}")
-        return "\n".join([f"Lines with this text: {total}", *rows]) if total else "No file contains this text."
+        return total, "\n".join([f"Lines with this text: {total}", *rows]) if total else "No file contains this text."
 
     def open(self, file: str, line: int) -> str:
         try:

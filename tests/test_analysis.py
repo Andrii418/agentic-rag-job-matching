@@ -3,7 +3,6 @@ import asyncio
 import pytest
 from conftest import FILES, Topics, refuses, says
 
-from requisight.advice import Addition, Advice, Question, clean, described
 from requisight.analysis import Analysis, mark_of
 from requisight.code import Source
 from requisight.github import UnknownAccount
@@ -58,9 +57,19 @@ def test_whole_analysis(scripted):
     assert [verdicts[number]["verdict"] for number in range(4)] == ["found", "missing", "found", "unseen"]
     assert verdicts[0]["proofs"][0]["url"].endswith("/shop/queries.py#L4")
     assert verdicts[1]["absent"] == ["Kafka"]
-    assert events[-2]["proofs"][0]["name"] == "shop/shop/queries.py:4"
+    assert verdicts[0]["proofs"][0]["code"][3] == [("s", "    JOIN users u ON u.id = o.user_id")]
+    advice = events[-2]
+    assert advice["letter"] == [{"text": "Piszę zapytania SQL ze złączeniami.", "proofs": [1]}]
+    assert advice["proofs"] == [{"point": 0, "proof": 0}, {"point": 2, "proof": 0}]
     assert analysis.whole
     assert len(llm.script.asked) == 4
+
+
+def test_offer_comes_back_with_its_requirements_marked(scripted):
+    events, _ = run(scripted(answer))
+    offer = next(event for event in events if event["type"] == "offer")
+    marked = {text: number for line in offer["lines"] for text, number in line["parts"] if number is not None}
+    assert marked == {"tabel w SQL": 0, "Kafka": 1, "ponawianie zapytań": 2, "angielski B2": 3}
 
 
 def test_used_up_limit_leaves_the_search(scripted):
@@ -129,29 +138,6 @@ def test_analysis_works_without_a_model():
 def test_problems_have_their_names(login, offer, code):
     events, _ = run(None, login, offer)
     assert events[-1] == {"type": "problem", "code": code}
-
-
-def test_repositories_are_described_with_words_of_the_owner():
-    sources = [Source(repo, path, text) for repo in ("shop", "bare") for path, text in FILES.items()]
-    about = described(Shelf.build("someone", sources, Topics(), about={"shop": "Prices of toys", "bare": ""}))
-    assert about["shop"].startswith("Prices of toys; ")
-    assert about["shop"].endswith(about["bare"])
-
-
-def test_advice_keeps_only_what_can_be_checked():
-    advice = Advice(
-        add=[
-            Addition(point=1, repository="SHOP", what="Dodaj kolejkę, opis na https://example.com/x"),
-            Addition(point=0, repository="shop", what="To już jest."),
-            Addition(point=1, repository="other", what="Nie ma takiego projektu."),
-        ],
-        letter="Piszę zapytania [1, 7], a także Kafkę [7].",
-        questions=[Question(proof=1, question="Dlaczego tak?"), Question(proof=9, question="Skąd to?")],
-    )
-    kept = clean(advice, {0: "found", 1: "missing"}, ["shop"], 1)
-    assert [(item.repository, item.what) for item in kept.add] == [("shop", "Dodaj kolejkę, opis na")]
-    assert kept.letter == "Piszę zapytania [1], a także Kafkę."
-    assert [item.proof for item in kept.questions] == [1]
 
 
 def test_mark_ignores_spaces_and_case_of_the_login():
