@@ -1,0 +1,1000 @@
+[[example]]
+skill = "rag"
+path = "assistant/answer.py"
+text = '''
+async def answer(question: str, library: Library, model: AsyncOpenAI) -> Reply:
+    chunks = await library.retrieve_chunks(question, limit=6)
+    context = "\n\n".join(f"[{chunk.number}] {chunk.text}" for chunk in chunks)
+    response = await model.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": "Answer only from the sources and quote their numbers."},
+            {"role": "user", "content": f"Sources:\n{context}\n\nQuestion: {question}"},
+        ],
+    )
+    return Reply(response.choices[0].message.content, [chunk.source for chunk in chunks])
+'''
+
+[[example]]
+skill = "rag"
+path = "ingest/manuals.py"
+text = '''
+def index_manuals(folder: Path, store: VectorStore) -> int:
+    splitter = RecursiveCharacterTextSplitter(chunk_size=900, chunk_overlap=120)
+    documents = [page for file in folder.glob("*.pdf") for page in PyPDFLoader(file).load()]
+    chunks = splitter.split_documents(documents)
+    for number, chunk in enumerate(chunks):
+        chunk.metadata["position"] = number
+    store.add_documents(chunks)
+    return len(chunks)
+'''
+
+[[example]]
+skill = "rag"
+path = "src/server/ask.ts"
+text = '''
+export async function ask(question: string) {
+  const matches = await index.query({ vector: await embed(question), topK: 5, includeMetadata: true });
+  const context = matches.matches.map((match) => match.metadata?.text).join("\n---\n");
+  if (!context) return "I could not find this in the documents.";
+  const stream = await client.messages.stream({
+    model: MODEL,
+    max_tokens: 800,
+    system: `Use only this context:\n${context}`,
+    messages: [{ role: "user", content: question }],
+  });
+  return stream.finalText();
+}
+'''
+
+[[example]]
+skill = "prompting"
+path = "review/prompts.py"
+text = '''
+SYSTEM_PROMPT = """You are an experienced editor. Point out unclear sentences.
+Rules:
+- quote the sentence you are talking about
+- never rewrite the whole text
+- return valid JSON that matches the schema
+"""
+
+def review_messages(text: str, examples: list[Example]) -> list[dict]:
+    shots = [message for example in examples for message in example.as_messages()]
+    return [{"role": "system", "content": SYSTEM_PROMPT}, *shots, {"role": "user", "content": text}]
+'''
+
+[[example]]
+skill = "prompting"
+path = "lib/extract.ts"
+text = '''
+const systemInstruction = "You read invoices. Return only the fields from the schema, use null when a value is missing.";
+
+export async function readInvoice(page: string) {
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: page,
+    config: { systemInstruction, temperature: 0, responseMimeType: "application/json", responseSchema: InvoiceSchema },
+  });
+  return Invoice.parse(JSON.parse(response.text ?? "{}"));
+}
+'''
+
+[[example]]
+skill = "llm"
+path = "summary/service.py"
+text = '''
+class Summaries:
+    def __init__(self, client: anthropic.AsyncAnthropic) -> None:
+        self.client = client
+
+    async def summarise(self, article: str) -> str:
+        message = await self.client.messages.create(
+            model=settings.model,
+            max_tokens=400,
+            messages=[{"role": "user", "content": f"Summarise in three sentences:\n\n{article}"}],
+        )
+        return "".join(block.text for block in message.content if block.type == "text")
+'''
+
+[[example]]
+skill = "llm"
+path = "app/api/chat/route.ts"
+text = '''
+export async function POST(request: Request) {
+  const { messages } = await request.json();
+  const result = streamText({
+    model: openai("gpt-4o-mini"),
+    system: "You help customers of a bicycle shop.",
+    messages,
+    maxTokens: 600,
+  });
+  return result.toDataStreamResponse();
+}
+'''
+
+[[example]]
+skill = "llm"
+path = "local/ollama_client.py"
+text = '''
+def complete(prompt: str, model: str = "llama3.1:8b") -> Iterator[str]:
+    payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "stream": True}
+    with httpx.stream("POST", f"{OLLAMA_URL}/api/chat", json=payload, timeout=120) as response:
+        response.raise_for_status()
+        for line in response.iter_lines():
+            part = json.loads(line)
+            yield part["message"]["content"]
+            if part["done"]:
+                break
+'''
+
+[[example]]
+skill = "agents"
+path = "support/agent.py"
+text = '''
+TOOLS = [
+    {"name": "find_order", "description": "Look up an order", "input_schema": FindOrder.model_json_schema()},
+    {"name": "refund", "description": "Return money for an order", "input_schema": Refund.model_json_schema()},
+]
+
+async def run(self, task: str) -> str:
+    messages = [{"role": "user", "content": task}]
+    for _ in range(MAX_STEPS):
+        reply = await self.client.messages.create(model=MODEL, max_tokens=1024, tools=TOOLS, messages=messages)
+        messages.append({"role": "assistant", "content": reply.content})
+        if reply.stop_reason != "tool_use":
+            return reply.content[0].text
+        results = [await self.execute(block) for block in reply.content if block.type == "tool_use"]
+        messages.append({"role": "user", "content": results})
+    raise TooManySteps(task)
+'''
+
+[[example]]
+skill = "agents"
+path = "research/crew.py"
+text = '''
+researcher = Agent(name="Researcher", instructions="Find three sources for every claim.", tools=[search_web, open_page])
+writer = Agent(name="Writer", instructions="Write a short report from the notes.", tools=[save_report])
+planner = Agent(
+    name="Planner",
+    instructions="Split the topic into questions and hand them over.",
+    handoffs=[researcher, writer],
+)
+
+async def main(topic: str) -> str:
+    result = await Runner.run(planner, topic, max_turns=12)
+    return result.final_output
+'''
+
+[[example]]
+skill = "embeddings"
+path = "search/semantic.py"
+text = '''
+class SemanticIndex:
+    def __init__(self, texts: list[str]) -> None:
+        self.model = SentenceTransformer("all-MiniLM-L6-v2")
+        self.texts = texts
+        self.vectors = self.model.encode(texts, normalize_embeddings=True)
+
+    def nearest(self, query: str, count: int = 10) -> list[tuple[str, float]]:
+        scores = self.vectors @ self.model.encode(query, normalize_embeddings=True)
+        best = np.argpartition(-scores, count)[:count]
+        return sorted(((self.texts[n], float(scores[n])) for n in best), key=lambda pair: -pair[1])
+'''
+
+[[example]]
+skill = "embeddings"
+path = "ranking/fusion.py"
+text = '''
+def hybrid_search(query: str, k: int = 20) -> list[Document]:
+    lexical = bm25.get_top_n(tokenize(query), documents, n=100)
+    dense = vector_index.search(embed_query(query), 100)
+    ranks = defaultdict(float)
+    for results in (lexical, dense):
+        for position, document in enumerate(results):
+            ranks[document.id] += 1 / (60 + position)
+    candidates = sorted(ranks, key=ranks.get, reverse=True)[:50]
+    return reranker.rank(query, [by_id[number] for number in candidates])[:k]
+'''
+
+[[example]]
+skill = "vector-database"
+path = "db/chunks.sql"
+text = '''
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE chunks (
+    id bigserial PRIMARY KEY,
+    document_id bigint REFERENCES documents (id) ON DELETE CASCADE,
+    content text NOT NULL,
+    embedding vector(768) NOT NULL
+);
+
+CREATE INDEX chunks_embedding ON chunks USING hnsw (embedding vector_cosine_ops);
+'''
+
+[[example]]
+skill = "vector-database"
+path = "store/qdrant.py"
+text = '''
+async def save(self, items: list[Item]) -> None:
+    points = [PointStruct(id=item.id, vector=item.vector, payload={"title": item.title}) for item in items]
+    await self.client.upsert(collection_name=self.name, points=points, wait=True)
+
+async def similar(self, vector: list[float], language: str) -> list[ScoredPoint]:
+    only = Filter(must=[FieldCondition(key="language", match=MatchValue(value=language))])
+    found = await self.client.query_points(self.name, query=vector, query_filter=only, limit=10)
+    return found.points
+'''
+
+[[example]]
+skill = "evals"
+path = "evaluation/retrieval.py"
+text = '''
+def evaluate(search: Callable[[str], list[int]], questions: list[Question], k: int = 10) -> dict[str, float]:
+    recall, reciprocal, gains = [], [], []
+    for question in questions:
+        found = search(question.text)[:k]
+        hits = [number in question.relevant for number in found]
+        recall.append(sum(hits) / len(question.relevant))
+        reciprocal.append(next((1 / (place + 1) for place, hit in enumerate(hits) if hit), 0.0))
+        gains.append(ndcg(hits, len(question.relevant)))
+    return {"recall": mean(recall), "mrr": mean(reciprocal), "ndcg": mean(gains)}
+'''
+
+[[example]]
+skill = "evals"
+path = "evals/judge.py"
+text = '''
+async def grade(case: Case, answer: str) -> Grade:
+    verdict = await judge.parse(
+        system="Compare the answer with the reference. Give a score from 1 to 5 and one sentence why.",
+        user=f"Question: {case.question}\nReference: {case.reference}\nAnswer: {answer}",
+        schema=Grade,
+    )
+    return verdict
+
+async def run_suite(cases: list[Case], system: System) -> Report:
+    answers = await asyncio.gather(*(system.answer(case.question) for case in cases))
+    grades = await asyncio.gather(*(grade(case, answer) for case, answer in zip(cases, answers)))
+    return Report(passed=sum(item.score >= 4 for item in grades), total=len(cases))
+'''
+
+[[example]]
+skill = "speech"
+path = "transcribe/live.py"
+text = '''
+model = WhisperModel("small", device="cpu", compute_type="int8")
+
+def transcribe(recording: Path) -> list[Line]:
+    samples, sample_rate = soundfile.read(recording, dtype="float32")
+    if sample_rate != 16_000:
+        samples = librosa.resample(samples, orig_sr=sample_rate, target_sr=16_000)
+    segments, _ = model.transcribe(samples, language="pl", vad_filter=True)
+    return [Line(segment.start, segment.end, segment.text.strip()) for segment in segments]
+'''
+
+[[example]]
+skill = "speech"
+path = "src/voice/microphone.ts"
+text = '''
+export async function listen(onText: (text: string) => void) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true } });
+  const context = new AudioContext({ sampleRate: 16000 });
+  await context.audioWorklet.addModule("/worklets/recorder.js");
+  const recorder = new AudioWorkletNode(context, "recorder");
+  recorder.port.onmessage = ({ data }) => recognizer.acceptWaveform(data);
+  context.createMediaStreamSource(stream).connect(recorder);
+  recognizer.on("result", (message) => onText(message.result.text));
+}
+'''
+
+[[example]]
+skill = "speech"
+path = "audio/features.py"
+text = '''
+def mel_features(signal: np.ndarray, sample_rate: int = 16_000) -> np.ndarray:
+    frames = librosa.util.frame(signal, frame_length=400, hop_length=160).T * np.hanning(400)
+    spectrum = np.abs(np.fft.rfft(frames, n=512)) ** 2
+    mel = librosa.filters.mel(sr=sample_rate, n_fft=512, n_mels=80)
+    energies = np.log(spectrum @ mel.T + 1e-6)
+    return (energies - energies.mean(axis=0)) / (energies.std(axis=0) + 1e-5)
+'''
+
+[[example]]
+skill = "mlops"
+path = "pipeline/train.py"
+text = '''
+with mlflow.start_run(run_name=f"{config.name}-{date.today()}"):
+    mlflow.log_params(asdict(config))
+    model.fit(train[features], train[target])
+    error = mean_absolute_error(test[target], model.predict(test[features]))
+    mlflow.log_metric("mae", error)
+    if error < current_error():
+        mlflow.sklearn.log_model(model, "model", registered_model_name="demand")
+'''
+
+[[example]]
+skill = "mlops"
+path = "serving/predictor.py"
+text = '''
+class Predictor:
+    def __init__(self, file: Path) -> None:
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 1
+        self.session = ort.InferenceSession(str(file), options, providers=["CPUExecutionProvider"])
+
+    def predict(self, rows: np.ndarray) -> np.ndarray:
+        name = self.session.get_inputs()[0].name
+        return self.session.run(None, {name: rows.astype(np.float32)})[0]
+'''
+
+[[example]]
+skill = "browser-ai"
+path = "web/src/worker.ts"
+text = '''
+const session = await ort.InferenceSession.create("/models/classifier.onnx", {
+  executionProviders: navigator.gpu ? ["webgpu", "wasm"] : ["wasm"],
+  graphOptimizationLevel: "all",
+});
+
+self.onmessage = async ({ data }) => {
+  const input = new ort.Tensor("int64", data.ids, [1, data.ids.length]);
+  const { logits } = await session.run({ input_ids: input });
+  self.postMessage({ id: data.id, scores: Array.from(logits.data as Float32Array) });
+};
+'''
+
+[[example]]
+skill = "browser-ai"
+path = "js/detector.js"
+text = '''
+import { pipeline, env } from "@huggingface/transformers";
+
+env.allowLocalModels = false;
+const detector = await pipeline("object-detection", "Xenova/detr-resnet-50", { device: "webgpu", dtype: "q8" });
+
+export async function detect(image) {
+  const boxes = await detector(image.src, { threshold: 0.8 });
+  return boxes.map(({ label, score, box }) => ({ label, score, ...box }));
+}
+'''
+
+[[example]]
+skill = "time-series"
+path = "forecast/features.py"
+text = '''
+def add_history(sales: pd.DataFrame) -> pd.DataFrame:
+    groups = sales.sort_values("day").groupby("shop")["sold"]
+    for lag in (1, 7, 14, 28):
+        sales[f"lag_{lag}"] = groups.shift(lag)
+    sales["week_mean"] = groups.transform(lambda sold: sold.shift(1).rolling(7).mean())
+    sales["weekday"] = sales["day"].dt.dayofweek
+    return sales.dropna()
+'''
+
+[[example]]
+skill = "time-series"
+path = "monitoring/anomalies.py"
+text = '''
+def unusual(readings: pd.Series, window: str = "7D", limit: float = 4.0) -> pd.Series:
+    usual = readings.rolling(window).median()
+    spread = (readings - usual).abs().rolling(window).median()
+    distance = (readings - usual).abs() / (1.4826 * spread + 1e-9)
+    return readings[distance > limit]
+'''
+
+[[example]]
+skill = "kubernetes"
+path = "k8s/api.yaml"
+text = '''
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      containers:
+        - name: api
+          image: registry.example.com/api:1.4.0
+          ports: [{ containerPort: 8000 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 8000 }
+          resources:
+            limits: { cpu: 500m, memory: 256Mi }
+'''
+
+[[example]]
+skill = "kubernetes"
+path = "deploy/helm/templates/ingress.yaml"
+text = '''
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-web
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  rules:
+    - host: {{ .Values.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-web
+                port: { number: 80 }
+'''
+
+[[example]]
+skill = "terraform"
+path = "infra/main.tf"
+text = '''
+resource "aws_s3_bucket" "reports" {
+  bucket = "${var.project}-reports"
+}
+
+resource "aws_lambda_function" "daily" {
+  function_name = "${var.project}-daily"
+  role          = aws_iam_role.lambda.arn
+  handler       = "handler.main"
+  runtime       = "python3.12"
+  filename      = data.archive_file.package.output_path
+  timeout       = 60
+  environment {
+    variables = { BUCKET = aws_s3_bucket.reports.id }
+  }
+}
+'''
+
+[[example]]
+skill = "terraform"
+path = "ansible/web.yml"
+text = '''
+- hosts: web
+  become: true
+  tasks:
+    - name: Install packages
+      ansible.builtin.apt:
+        name: [nginx, python3-venv]
+        update_cache: true
+    - name: Copy the site configuration
+      ansible.builtin.template:
+        src: site.conf.j2
+        dest: /etc/nginx/conf.d/site.conf
+      notify: Reload nginx
+'''
+
+[[example]]
+skill = "azure"
+path = "functions/resize.py"
+text = '''
+app = func.FunctionApp()
+
+@app.blob_trigger(arg_name="photo", path="uploads/{name}", connection="StorageConnection")
+def make_thumbnail(photo: func.InputStream) -> None:
+    service = BlobServiceClient(ACCOUNT_URL, credential=DefaultAzureCredential())
+    image = Image.open(io.BytesIO(photo.read()))
+    image.thumbnail((400, 400))
+    buffer = io.BytesIO()
+    image.save(buffer, "WEBP")
+    service.get_blob_client("thumbnails", photo.name).upload_blob(buffer.getvalue(), overwrite=True)
+'''
+
+[[example]]
+skill = "gcp"
+path = "jobs/export.py"
+text = '''
+from google.cloud import bigquery, storage
+
+def export_daily(day: date) -> str:
+    rows = bigquery.Client().query("SELECT * FROM shop.orders WHERE day = @day", job_config=day_parameter(day)).result()
+    blob = storage.Client().bucket(BUCKET).blob(f"orders/{day:%Y/%m/%d}.csv")
+    with blob.open("w") as file:
+        writer = csv.writer(file)
+        writer.writerows(row.values() for row in rows)
+    return blob.name
+'''
+
+[[example]]
+skill = "cloud"
+path = "render.yaml"
+text = '''
+services:
+  - type: web
+    name: orders-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGIN
+        value: https://orders.example.com
+'''
+
+[[example]]
+skill = "cloud"
+path = "vercel.json"
+text = '''
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/api/:path*", "destination": "https://api.example.com/:path*" }],
+  "crons": [{ "path": "/api/cleanup", "schedule": "0 3 * * *" }],
+  "headers": [{ "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000" }] }]
+}
+'''
+
+[[example]]
+skill = "warehouse"
+path = "warehouse/models/daily_sales.sql"
+text = '''
+{{ config(materialized="incremental", unique_key="day") }}
+
+SELECT
+    DATE_TRUNC('day', o.created_at) AS day,
+    s.region,
+    COUNT(DISTINCT o.customer_id) AS customers,
+    SUM(o.total) AS revenue
+FROM {{ ref("stg_orders") }} o
+JOIN {{ ref("dim_shops") }} s USING (shop_id)
+{% if is_incremental() %}
+WHERE o.created_at >= (SELECT MAX(day) FROM {{ this }})
+{% endif %}
+GROUP BY 1, 2
+'''
+
+[[example]]
+skill = "etl"
+path = "pipelines/weather.py"
+text = '''
+@dag(schedule="@daily", start_date=datetime(2025, 1, 1), catchup=False)
+def weather():
+    @task(retries=3)
+    def extract() -> list[dict]:
+        return httpx.get(SOURCE, timeout=30).raise_for_status().json()["days"]
+
+    @task
+    def transform(days: list[dict]) -> list[tuple]:
+        return [(day["date"], day["temperature"], day["rain"] or 0) for day in days if day["temperature"] is not None]
+
+    @task
+    def load(rows: list[tuple]) -> None:
+        PostgresHook("warehouse").insert_rows("weather", rows, replace=True, replace_index="date")
+
+    load(transform(extract()))
+'''
+
+[[example]]
+skill = "etl"
+path = "collect/update.py"
+text = '''
+def update(connection: Connection, source: Source) -> int:
+    since = connection.execute("SELECT max(changed_at) FROM listings").fetchone()[0]
+    fresh = [clean(row) for page in source.pages(since=since) for row in page]
+    unique = {row.id: row for row in fresh if row.price and row.city}
+    connection.cursor().executemany(
+        "INSERT INTO listings VALUES (%s, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET price = excluded.price",
+        [row.values() for row in unique.values()],
+    )
+    connection.commit()
+    return len(unique)
+'''
+
+[[example]]
+skill = "scheduling"
+path = ".github/workflows/refresh.yml"
+text = '''
+name: refresh data
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements.txt
+      - run: python -m collector --days 2
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+'''
+
+[[example]]
+skill = "scheduling"
+path = "worker/jobs.py"
+text = '''
+scheduler = AsyncIOScheduler(timezone="Europe/Warsaw")
+scheduler.add_job(send_reminders, "cron", hour=8, minute=0)
+scheduler.add_job(remove_expired_sessions, "interval", minutes=30, max_instances=1)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler.start()
+    yield
+    scheduler.shutdown(wait=False)
+'''
+
+[[example]]
+skill = "optimisation"
+path = "planner/shifts.py"
+text = '''
+model = cp_model.CpModel()
+works = {(person, day): model.new_bool_var(f"{person}_{day}") for person in people for day in days}
+for day in days:
+    model.add(sum(works[person, day] for person in people) >= needed[day])
+for person in people:
+    model.add(sum(works[person, day] for day in days) <= 5)
+model.maximize(sum(wish * works[key] for key, wish in wishes.items()))
+solver = cp_model.CpSolver()
+solver.parameters.max_time_in_seconds = 20
+status = solver.solve(model)
+'''
+
+[[example]]
+skill = "optimisation"
+path = "sim/queue.py"
+text = '''
+def simulate(arrivals: float, service: float, desks: int, hours: int = 8, seed: int = 0) -> Result:
+    random = np.random.default_rng(seed)
+    environment = simpy.Environment()
+    desk = simpy.Resource(environment, capacity=desks)
+    waits: list[float] = []
+
+    def customer():
+        came = environment.now
+        with desk.request() as turn:
+            yield turn
+            waits.append(environment.now - came)
+            yield environment.timeout(random.exponential(service))
+
+    environment.process(arrive(environment, customer, random, arrivals))
+    environment.run(until=hours * 60)
+    return Result(np.mean(waits), np.percentile(waits, 95))
+'''
+
+[[example]]
+skill = "files"
+path = "reports/invoice_pdf.py"
+text = '''
+def read_invoice(file: Path) -> Invoice:
+    with pdfplumber.open(file) as pdf:
+        text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+        table = pdf.pages[0].extract_table() or []
+    number = re.search(r"Invoice no\.?\s*(\S+)", text)
+    total = re.search(r"Total\s+([\d\s]+,\d{2})", text)
+    return Invoice(number=number[1], total=to_decimal(total[1]), lines=[parse_line(row) for row in table[1:]])
+'''
+
+[[example]]
+skill = "files"
+path = "export/workbook.py"
+text = '''
+def to_excel(rows: list[Order], target: Path) -> None:
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = "Orders"
+    sheet.append(["Number", "Customer", "Date", "Total"])
+    for order in rows:
+        sheet.append([order.number, order.customer, order.day, float(order.total)])
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = sheet.dimensions
+    book.save(target)
+'''
+
+[[example]]
+skill = "files"
+path = "src/upload.ts"
+text = '''
+const upload = multer({ dest: "uploads/", limits: { fileSize: 10 * 1024 * 1024 } });
+
+router.post("/documents", upload.single("document"), async (request, response) => {
+  if (!request.file || request.file.mimetype !== "application/pdf") {
+    return response.status(400).json({ error: "Only PDF files are accepted" });
+  }
+  const { text, numpages } = await pdfParse(await readFile(request.file.path));
+  const saved = await documents.create({ name: request.file.originalname, pages: numpages, text });
+  response.status(201).json(saved);
+});
+'''
+
+[[example]]
+skill = "payments"
+path = "billing/checkout.py"
+text = '''
+@router.post("/checkout")
+async def start_checkout(plan: Plan, user: CurrentUser) -> Redirect:
+    session = stripe.checkout.Session.create(
+        mode="subscription",
+        customer_email=user.email,
+        line_items=[{"price": PRICES[plan], "quantity": 1}],
+        success_url=f"{settings.site}/thanks?session={{CHECKOUT_SESSION_ID}}",
+        cancel_url=f"{settings.site}/pricing",
+        metadata={"user_id": user.id},
+    )
+    return Redirect(url=session.url)
+'''
+
+[[example]]
+skill = "webhooks"
+path = "app/api/webhooks/stripe/route.ts"
+text = '''
+export async function POST(request: Request) {
+  const payload = await request.text();
+  const signature = request.headers.get("stripe-signature") ?? "";
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(payload, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+  } catch {
+    return new Response("Invalid signature", { status: 400 });
+  }
+  if (event.type === "invoice.paid") await activateSubscription(event.data.object);
+  return new Response(null, { status: 204 });
+}
+'''
+
+[[example]]
+skill = "webhooks"
+path = "hooks/github.py"
+text = '''
+@app.post("/webhook/github")
+async def github_event(request: Request, x_hub_signature_256: Annotated[str, Header()]) -> Response:
+    body = await request.body()
+    expected = "sha256=" + hmac.new(SECRET, body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, x_hub_signature_256):
+        raise HTTPException(401)
+    event = json.loads(body)
+    if event.get("action") == "opened":
+        await queue.put(ReviewPullRequest(event["pull_request"]["number"]))
+    return Response(status_code=202)
+'''
+
+[[example]]
+skill = "messaging"
+path = "notify/mail.py"
+text = '''
+def send_reminder(to: str, visit: Visit) -> None:
+    message = EmailMessage()
+    message["Subject"] = f"Your visit on {visit.day:%d.%m} at {visit.hour}"
+    message["From"], message["To"] = SENDER, to
+    message.set_content(render("reminder.txt", visit=visit))
+    message.add_alternative(render("reminder.html", visit=visit), subtype="html")
+    with smtplib.SMTP_SSL(HOST, 465) as server:
+        server.login(USER, os.environ["MAIL_PASSWORD"])
+        server.send_message(message)
+'''
+
+[[example]]
+skill = "messaging"
+path = "bot/main.py"
+text = '''
+bot = commands.Bot(command_prefix="!", intents=discord.Intents.default())
+
+@bot.command()
+async def remind(context: commands.Context, minutes: int, *, text: str) -> None:
+    await context.reply(f"I will remind you in {minutes} minutes.")
+    await asyncio.sleep(minutes * 60)
+    await context.send(f"{context.author.mention} {text}")
+
+@bot.event
+async def on_message(message: discord.Message) -> None:
+    if not message.author.bot:
+        await bot.process_commands(message)
+'''
+
+[[example]]
+skill = "caching"
+path = "src/lib/rates.ts"
+text = '''
+const cache = new Map<string, { value: Rates; expires: number }>();
+
+export async function rates(currency: string): Promise<Rates> {
+  const kept = cache.get(currency);
+  if (kept && kept.expires > Date.now()) return kept.value;
+  const response = await fetch(`${API}/latest?base=${currency}`, { next: { revalidate: 3600 } });
+  const value = (await response.json()) as Rates;
+  cache.set(currency, { value, expires: Date.now() + 3_600_000 });
+  return value;
+}
+'''
+
+[[example]]
+skill = "security"
+path = "api/limits.py"
+text = '''
+class RateLimiter:
+    def __init__(self, allowed: int, seconds: int) -> None:
+        self.allowed, self.seconds = allowed, seconds
+        self.requests: dict[str, deque[float]] = defaultdict(deque)
+
+    def check(self, address: str) -> None:
+        now, recent = time.monotonic(), self.requests[address]
+        while recent and recent[0] <= now - self.seconds:
+            recent.popleft()
+        if len(recent) >= self.allowed:
+            raise HTTPException(429, headers={"Retry-After": str(int(recent[0] + self.seconds - now) + 1)})
+        recent.append(now)
+'''
+
+[[example]]
+skill = "algorithms"
+path = "game/pathfinding.py"
+text = '''
+def shortest_path(grid: Grid, start: Cell, goal: Cell) -> list[Cell]:
+    waiting = [(0, start)]
+    cost, came_from = {start: 0}, {}
+    while waiting:
+        _, cell = heapq.heappop(waiting)
+        if cell == goal:
+            return rebuild(came_from, goal)
+        for neighbour in grid.neighbours(cell):
+            total = cost[cell] + grid.price(neighbour)
+            if total < cost.get(neighbour, math.inf):
+                cost[neighbour], came_from[neighbour] = total, cell
+                heapq.heappush(waiting, (total + distance(neighbour, goal), neighbour))
+    return []
+'''
+
+[[example]]
+skill = "api-integration"
+path = "clients/payments_client.py"
+text = '''
+async def call(self, method: str, path: str, **options) -> dict:
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            response = await self.http.request(method, f"{self.base}{path}", **options)
+            if response.status_code not in {429, 502, 503, 504}:
+                response.raise_for_status()
+                return response.json()
+        except httpx.TransportError:
+            if attempt == ATTEMPTS:
+                raise
+        await asyncio.sleep(min(30, 2**attempt) + random.random())
+    raise ServiceUnavailable(path)
+'''
+
+[[example]]
+skill = "guardrails"
+path = "safety/output_check.py"
+text = '''
+def check_answer(answer: Answer, sources: dict[str, str]) -> Answer:
+    supported = []
+    for claim in answer.claims:
+        source = sources.get(claim.source_id, "")
+        if claim.quote and normalise(claim.quote) in normalise(source):
+            supported.append(claim)
+        else:
+            log.warning("claim without support removed", claim=claim.text)
+    if not supported:
+        return Answer(text="I could not confirm this in the documents.", claims=[])
+    return answer.model_copy(update={"claims": supported})
+'''
+
+[[example]]
+skill = "vue"
+path = "src/components/TaskList.vue"
+text = '''
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+const props = defineProps<{ tasks: Task[] }>();
+const emit = defineEmits<{ done: [id: number] }>();
+const onlyOpen = ref(false);
+const visible = computed(() => props.tasks.filter((task) => !onlyOpen.value || !task.done));
+</script>
+
+<template>
+  <label><input v-model="onlyOpen" type="checkbox" /> Only open</label>
+  <ul>
+    <li v-for="task in visible" :key="task.id" @click="emit('done', task.id)">{{ task.title }}</li>
+  </ul>
+</template>
+'''
+
+[[example]]
+skill = "svelte"
+path = "src/routes/+page.svelte"
+text = '''
+<script lang="ts">
+  import { enhance } from "$app/forms";
+  let { data } = $props();
+  let query = $state("");
+  let shown = $derived(data.books.filter((book) => book.title.toLowerCase().includes(query)));
+</script>
+
+<input bind:value={query} placeholder="Search" />
+{#each shown as book (book.id)}
+  <article>{book.title}</article>
+{:else}
+  <p>Nothing found</p>
+{/each}
+'''
+
+[[example]]
+skill = "nestjs"
+path = "src/orders/orders.controller.ts"
+text = '''
+@Controller("orders")
+@UseGuards(JwtAuthGuard)
+export class OrdersController {
+  constructor(private readonly orders: OrdersService) {}
+
+  @Get(":id")
+  findOne(@Param("id", ParseIntPipe) id: number, @CurrentUser() user: User) {
+    return this.orders.findOneFor(user, id);
+  }
+
+  @Post()
+  create(@Body() order: CreateOrderDto) {
+    return this.orders.create(order);
+  }
+}
+'''
+
+[[example]]
+skill = "kotlin"
+path = "app/src/main/java/com/example/NotesViewModel.kt"
+text = '''
+class NotesViewModel(private val repository: NoteRepository) : ViewModel() {
+    val notes: StateFlow<List<Note>> = repository.observe()
+        .map { list -> list.sortedByDescending(Note::editedAt) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun save(title: String, text: String) = viewModelScope.launch {
+        if (title.isNotBlank()) repository.insert(Note(title = title.trim(), text = text))
+    }
+}
+'''
+
+[[example]]
+skill = "swift"
+path = "Habits/HabitList.swift"
+text = '''
+struct HabitList: View {
+    @StateObject private var store = HabitStore()
+    @State private var isAdding = false
+
+    var body: some View {
+        NavigationStack {
+            List(store.habits) { habit in
+                HabitRow(habit: habit) { store.toggle(habit) }
+            }
+            .navigationTitle("Habits")
+            .toolbar { Button("Add", systemImage: "plus") { isAdding = true } }
+            .sheet(isPresented: $isAdding) { NewHabit(store: store) }
+        }
+        .task { await store.load() }
+    }
+}
+'''
+
+[[example]]
+skill = "flutter"
+path = "lib/pages/weather_page.dart"
+text = '''
+class WeatherPage extends StatelessWidget {
+  const WeatherPage({super.key, required this.city});
+  final String city;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Weather>(
+      future: context.read<WeatherApi>().today(city),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return const ErrorCard();
+        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        return ListTile(title: Text(city), trailing: Text('${snapshot.data!.degrees}°'));
+      },
+    );
+  }
+}
+'''

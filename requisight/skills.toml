@@ -1,0 +1,1037 @@
+[python]
+name = "Python"
+words = ["python"]
+files = ['\.py$']
+inside = true
+code = ['^\s*(?:async )?def \w+\(.*\) ?->', '^\s*(?:async )?def \w+\(', '^class \w+']
+
+[javascript]
+name = "JavaScript"
+words = ["javascript", "java script", "js", "es6"]
+files = ['\.(?:js|jsx|mjs|cjs)$']
+inside = true
+code = ['^\s*(?:export )?(?:async )?function \w+', '=>\s*\{', '^\s*(?:const|let) \w+ =']
+
+[typescript]
+name = "TypeScript"
+words = ["typescript", "type script", "ts"]
+files = ['\.(?:ts|tsx)$']
+inside = true
+code = ['^\s*(?:export )?(?:interface|type) \w+', '^\s*(?:export )?(?:async )?function \w+.*: \w+', '^\s*(?:export )?(?:const|function) \w+']
+
+[java]
+name = "Java"
+words = ["java", "jav(?:y|ie|ę|ą)", "java ?(?:8|11|17|21|25)"]
+files = ['\.java$']
+inside = true
+code = ['^\s*(?:public|private|protected) (?:static )?(?:final )?[\w<>\[\], ]+ \w+\(', '^\s*public (?:final |abstract )?(?:class|interface|record|enum) \w+']
+
+[kotlin]
+name = "Kotlin"
+words = ["kotlin"]
+files = ['\.kts?$']
+inside = true
+code = ['^\s*(?:suspend |override |private )*fun \w+', '^\s*(?:data |sealed )?class \w+']
+
+[csharp]
+name = "C#"
+words = ["c#", "c sharp", "\\.net", "dotnet", "asp\\.net(?: core)?"]
+files = ['\.cs$']
+inside = true
+code = ['^\s*(?:public|private|protected|internal) (?:static |async |override |virtual )*[\w<>\[\], ]+ \w+\(', '^\s*(?:public |internal )?(?:sealed |static |abstract )?(?:class|record|interface) \w+', '^using [\w.]+;']
+
+[cpp]
+name = "C++"
+words = ["c\\+\\+", "cpp"]
+files = ['\.(?:cpp|cc|cxx|hpp|hh)$']
+inside = true
+code = ['\bstd::\w+', '^\s*template\s*<', '^\s*class \w+']
+
+[c]
+name = "C"
+words = ["język(?:a|u|ów|ach)? C", "c language", "ansi c", "embedded c", "C(?=(?:,|/| lub| i| or| and) |$)"]
+files = ['\.c$']
+inside = true
+code = ['^\s*(?:static )?(?:int|void|char|uint\d+_t|bool) \*?\w+\(', '^#include <']
+
+[go]
+name = "Go"
+words = ["golang", "go lang", "język(?:a|u)? go", "Go(?=,|/)"]
+files = ['\.go$']
+inside = true
+code = ['^func (?:\(\w+ \*?\w+\) )?\w+\(', '^type \w+ (?:struct|interface)']
+
+[rust]
+name = "Rust"
+words = ["rust"]
+files = ['\.rs$']
+inside = true
+code = ['^\s*(?:pub )?(?:async )?fn \w+', '^\s*(?:pub )?(?:struct|enum|trait|impl)\b']
+
+[php]
+name = "PHP"
+words = ["php"]
+files = ['\.php$']
+inside = true
+code = ['^\s*(?:public |private |protected |static )*function \w+\(', '<\?php']
+
+[ruby]
+name = "Ruby"
+words = ["ruby", "rails", "ruby on rails"]
+files = ['\.rb$']
+inside = true
+code = ['^\s*def \w+', '^\s*class \w+', '^\s*(?:has_many|belongs_to|validates)\b']
+
+[scala]
+name = "Scala"
+words = ["scala"]
+files = ['\.scala$']
+inside = true
+code = ['^\s*(?:override |private )*def \w+', '^\s*(?:case )?(?:class|object|trait) \w+']
+
+[swift]
+name = "Swift"
+words = ["swift", "ios", "swiftui"]
+files = ['\.swift$']
+inside = true
+code = ['^\s*(?:private |public |override )*func \w+', '^\s*(?:struct|class) \w+.*: (?:View|UIViewController)', '^import (?:SwiftUI|UIKit)']
+
+[shell]
+name = "Bash"
+words = ["bash", "shell", "skrypt\\w* powłoki", "shell script\\w*", "powershell"]
+files = ['\.(?:sh|bash|ps1|bat)$']
+inside = true
+code = ['^\s*(?:for|if|while) .*(?:; (?:do|then)|\{)', '^#!/(?:usr/)?bin/(?:env )?(?:ba|z)?sh', '^\s*function \w+', '\$\(\w+']
+
+[sql]
+name = "SQL"
+words = ["data model(?:l)?ing", "modelowani\\w+ danych", "sql", "t-sql", "pl/sql", "zapyta\\w+ do baz\\w*", "relacyjn\\w+ baz\\w* danych", "relational databases?", "baz\\w* danych", "databases?", "db"]
+files = ['\.sql$']
+code = ['(?i)\b(?:left|inner|right|full|cross) join\b|^\s*JOIN \w+', '^\s*(?:SELECT|INSERT INTO|DELETE FROM|WITH \w+ AS|GROUP BY|ORDER BY)\b', '(?i)\bselect\b.+\bfrom\b', '(?i)\bgroup by\b', '(?i)\bwith \w+ as \(', '(?i)\b(?:insert into|update \w+ set|delete from)\b', '(?i)\bcreate (?:unique )?(?:table|index|view|materialized view)\b']
+
+[html]
+name = "HTML"
+words = ["html", "html5"]
+files = ['\.html?$']
+inside = true
+code = ['<(?:main|section|header|nav|form|article|table)\b', '<!DOCTYPE html>']
+
+[css]
+name = "CSS"
+words = ["css", "css3", "sass", "scss", "less"]
+files = ['\.(?:css|scss|sass|less)$']
+inside = true
+code = ['^\s*display:\s*(?:grid|flex)', '^\s*@media\b', '^\s*(?:@keyframes|animation:|transition:)', '^\s*[.#]?[\w-]+\s*\{']
+
+[rest-api]
+name = "REST API"
+concept = true
+words = ["REST", "restful", "rest apis?", "api rest", "endpoints?", "endpoint\\w*", "interfejs\\w* api", "http api", "web ?api", "web services?", "budow\\w+ api", "tworzeni\\w+ api", "api design", "apis?"]
+code = ['@(?:\w+\.)*(?:get|post|put|patch|delete|route|api_route)\(\s*["\x27]/', '\b(?:app|router|server|api)\.(?:get|post|put|patch|delete)\(\s*["\x27`]/', '@(?:Get|Post|Put|Patch|Delete|Request)Mapping\b', '\[Http(?:Get|Post|Put|Delete|Patch)', '^export (?:async )?function (?:GET|POST|PUT|PATCH|DELETE)\b', '@(?:Get|Post|Put|Delete|Patch)\(', 'Route::(?:get|post|put|delete|resource)\(', '\.HandleFunc\(', '\bJsonResponse\(', '\bAPIView\b', '\bViewSet\b']
+parents = ["backend"]
+
+[api-integration]
+name = "Integracje z API"
+english = "API integrations"
+concept = true
+words = ["soap", "api integrations?", "integra\\w+ (?:z |przez |poprzez )?\\w* ?api", "integrating \\w* ?(?:external|third[- ]party)?", "third[- ]party (?:apis?|services?)", "external (?:apis?|services?|systems?)", "zewnętrzn\\w+ (?:api|usług\\w*|system\\w*|serwis\\w*)", "system integrations?", "integracj\\w+ (?:system\\w+|z)"]
+packages = ["axios", "httpx", "requests", "aiohttp", "got", "node-fetch", "okhttp", "retrofit2"]
+code = ['\b(?:requests|httpx|axios)\.(?:get|post|put|patch|delete|request)\(', '\b(?:session|client|http)\.(?:get|post|put|patch|delete)\(\s*(?:f?[\"\x27`](?:https?:|\$?\{)|\w*(?:url|address|endpoint)\b)', '\b(?:session|client)\.(?:request|stream)\(', '\bthis\.http\.(?:get|post|put|patch|delete)(?:<[^>]+>)?\(', '\bawait fetch\(', '\bhttpx\.(?:Async)?Client\(', '\burlopen\(', '\baiohttp\.ClientSession\(', '\baxios(?:\.create)?\(', '\bRestTemplate\b|\bWebClient\b|\bHttpClient\b', '\bfetch\(["\x27`]http']
+
+[fastapi]
+name = "FastAPI"
+needs = ["fastapi"]
+words = ["fast ?api"]
+packages = ["fastapi"]
+code = ['@(?:app|router|api)\.(?:get|post|put|patch|delete|websocket)\(', '\bAPIRouter\(', '\bDepends\(', '\bFastAPI\(', '^from fastapi\b']
+parents = ["rest-api", "python"]
+
+[flask]
+name = "Flask"
+needs = ["flask"]
+words = ["flask"]
+packages = ["flask"]
+code = ['@(?:app|bp|\w*blueprint)\.route\(', '\bFlask\(__name__', '\bBlueprint\(', '^from flask\b']
+parents = ["rest-api", "python"]
+
+[django]
+name = "Django"
+needs = ["django", "rest_framework"]
+words = ["django", "drf", "django rest framework"]
+packages = ["django", "djangorestframework"]
+code = ['\(models\.Model\)', '\b(?:ModelViewSet|APIView|ModelSerializer)\b', '\burlpatterns\s*=', '\bmodels\.\w+Field\(', '^from (?:django|rest_framework)\b']
+parents = ["rest-api", "python"]
+
+[spring]
+name = "Spring"
+needs = ["springframework"]
+words = ["spring", "spring ?boot", "spring framework"]
+packages = ["spring-boot-starter", "spring-boot-starter-web", "org.springframework.boot"]
+code = ['@(?:RestController|Service|Repository|Autowired|Bean|Configuration)\b', '@SpringBootApplication', '^import org\.springframework']
+parents = ["rest-api", "java"]
+
+[express]
+name = "Express"
+needs = ["express", "fastify", "koa", "@nestjs", "node:", "require(", "createserver"]
+words = ["express(?:\\.js)?", "node(?:\\.?js)?", "node'?a"]
+packages = ["express", "fastify", "koa", "@nestjs/core"]
+code = ['\b(?:app|router)\.(?:get|post|put|delete|use)\(', '\bexpress(?:\.Router)?\(\)', 'require\(["\x27]express["\x27]\)', 'from ["\x27](?:express|fastify|koa)["\x27]', '\bcreateServer\(', '\bprocess\.env\b']
+parents = ["javascript", "backend"]
+
+[nestjs]
+name = "NestJS"
+needs = ["@nestjs"]
+words = ["nest ?js", "nest\\.js"]
+packages = ["@nestjs/core", "@nestjs/common"]
+code = ['@(?:Controller|Injectable|Module)\(', 'from ["\x27]@nestjs/']
+parents = ["rest-api", "typescript", "express"]
+
+[laravel]
+name = "Laravel"
+needs = ["illuminate", "symfony", "route::"]
+words = ["laravel", "symfony"]
+packages = ["laravel/framework", "symfony/framework-bundle"]
+code = ['\bRoute::\w+\(', 'extends (?:Model|Controller)\b', '^use (?:Illuminate|Symfony)\\']
+parents = ["php", "rest-api"]
+
+[graphql]
+name = "GraphQL"
+needs = ["graphql", "apollo", "strawberry", "graphene", "gql"]
+words = ["graph ?ql"]
+packages = ["graphql", "@apollo/client", "@apollo/server", "strawberry-graphql", "graphene"]
+code = ['\bgql`', '^\s*type (?:Query|Mutation)\b', '\buse(?:Query|Mutation)\(', '@(?:strawberry\.|Resolver|Query\()', 'from ["\x27](?:graphql|@apollo/\w+)["\x27]']
+parents = ["backend"]
+
+[grpc]
+name = "gRPC"
+words = ["grpc", "protobuf", "protocol buffers"]
+files = ['\.proto$']
+packages = ["grpcio", "@grpc/grpc-js", "protobuf"]
+code = ['^\s*rpc \w+\s*\(', '^message \w+ \{', '\bgrpc\.(?:server|insecure_channel|aio|NewServer)\b', 'google\.golang\.org/grpc']
+
+[websockets]
+name = "WebSocket"
+concept = true
+needs = ["websocket", "socket", "eventsource"]
+words = ["web ?sockets?", "socket\\.io", "real[- ]time communication", "komunikacj\\w+ w czasie rzeczywistym"]
+packages = ["socket.io", "ws", "websockets", "socket.io-client"]
+code = ['@\w+\.websocket\(', '\bnew WebSocket\(', '\bwebsockets?\.(?:connect|serve|accept)\(', '\bio\.on\(["\x27]connection', '\bsocket\.(?:on|emit)\(', '\bEventSource\(']
+
+[async]
+name = "Programowanie asynchroniczne"
+english = "Asynchronous programming"
+concept = true
+words = ["async(?:io|hronous)?(?: programming)?", "asynchroniczn\\w+", "concurren(?:t|cy)", "współbieżn\\w+", "wielowątkow\\w+", "multi[- ]?thread\\w*", "równoległ\\w+"]
+code = ['\basyncio\.(?:gather|create_task|TaskGroup|Queue|Semaphore|wait_for)\(', '\bPromise\.(?:all|allSettled|race)\(', '\b(?:ThreadPoolExecutor|ProcessPoolExecutor|ExecutorService|CompletableFuture)\b', '\bmultiprocessing\.', '\bthreading\.(?:Thread|Lock)\(', '^\s*async (?:with|for)\b', '\bgo func\(', '\btokio::', '^\s*(?:export )?async (?:def|function) \w+', '\bawait \w+']
+
+[auth]
+name = "Logowanie i uprawnienia"
+english = "Sign-in and permissions"
+concept = true
+words = ["auth(?:entication|orization)?", "jwt", "oauth(?: ?2(?:\\.0)?)?", "sso", "openid", "uwierzytelnian\\w+", "autoryzacj\\w+", "logowani\\w+ użytkowników", "keycloak", "role i uprawnienia"]
+packages = ["pyjwt", "python-jose", "passlib", "bcrypt", "jsonwebtoken", "next-auth", "passport", "@clerk/nextjs", "argon2-cffi"]
+code = ['\bjwt\.(?:encode|decode|sign|verify)\(', '\b(?:bcrypt|argon2|pwd_context)\.\w+\(', '\bOAuth2PasswordBearer\(', '\b(?:signIn|signOut|getServerSession|signInWith\w+)\(', '\bcreateUserWithEmailAndPassword\(', '\bpassport\.(?:use|authenticate)\(', '@login_required', '\b(?:verify|check|hash)_?[pP]assword\w*\(', '\bAuthorization["\x27]?\s*[:\]]', '\bauth\.uid\(\)']
+
+[security]
+name = "Bezpieczeństwo aplikacji"
+english = "Application security"
+concept = true
+words = ["(?:application |cyber ?|web )?security", "owasp", "cyberbezpieczeństw\\w+", "bezpieczeństw\\w+(?: aplikacji| danych)?", "encryption", "szyfrowani\\w+", "kryptografi\\w+", "devsecops"]
+packages = ["cryptography", "helmet", "crypto-js", "bandit"]
+code = ['\bhmac\.(?:new|compare_digest)\(', '\b(?:hashlib|crypto)\.(?:sha256|createHash|createHmac|pbkdf2\w*|randomBytes)\b', '\b(?:Fernet|AESGCM|createCipheriv)\(', '\bhelmet\(', '\bContent-Security-Policy\b', '\bsecrets\.(?:token_\w+|compare_digest)\(', '\bcrypto\.subtle\.\w+\(', '(?i)\brate_?limit\w*\b']
+
+[caching]
+name = "Pamięć podręczna"
+english = "Caching"
+concept = true
+words = ["cach(?:e|ing)", "pamię\\w+ podręczn\\w+", "cache'?owani\\w+"]
+packages = ["cachetools", "diskcache", "node-cache"]
+code = ['@(?:functools\.)?(?:lru_cache|cache|cached|cached_property|Cacheable)(?:\(|\s*$)', '\bcache\.(?:get|set|put|match)\(', '\bCache-Control\b', '\brevalidate(?:Path|Tag)?\b', '\b(?:setex|expire)\(', '\bstale-while-revalidate\b']
+
+[redis]
+name = "Redis"
+needs = ["redis", "valkey"]
+words = ["redis", "valkey", "memcached"]
+packages = ["redis", "ioredis", "aioredis"]
+code = ['\bredis\.(?:asyncio\.)?(?:Redis|from_url|StrictRedis|createClient)\(', '\bnew Redis\(', '\b(?:r|redis|client)\.(?:setex|hset|hget|zadd|lpush|rpush|publish|xadd|incr|expire)\(', 'image:\s*["\x27]?redis', '^(?:import|from) redis\b']
+parents = ["caching", "nosql"]
+
+[queues]
+name = "Kolejki i brokery wiadomości"
+english = "Message queues"
+needs = ["kafka", "rabbit", "amqp", "pika", "celery", "bullmq", "queue", "taskiq", "pubsub", "sqs"]
+words = ["message (?:queues?|brokers?)", "queues?", "kolej\\w+(?: wiadomości)?", "kafka", "kafki", "kafką", "rabbit ?mq", "celery", "event[- ]driven", "pub/?sub", "sqs", "brok\\w+ wiadomości", "taskiq", "nats"]
+packages = ["kafka-python", "confluent-kafka", "aiokafka", "kafkajs", "pika", "celery", "amqplib", "bullmq", "bull", "taskiq", "rq"]
+code = ['@(?:\w+\.)?(?:shared_)?task\b', '\bKafka(?:Producer|Consumer|Template|Listener)\b', '\b(?:basic_publish|basic_consume|queue_declare|assertQueue)\(', '\bCelery\(', '\bnew (?:Queue|Worker|Kafka)\(', '\.delay\(|\.apply_async\(', '\bproducer\.(?:send|produce)\(', 'image:\s*\S*(?:kafka|rabbitmq)']
+parents = ["backend"]
+
+[scheduling]
+name = "Zadania w tle i harmonogram"
+english = "Background jobs"
+concept = true
+words = ["cron", "schedul(?:er|ing)", "harmonogram\\w*", "background jobs?", "zada\\w+ w tle"]
+packages = ["apscheduler", "node-cron", "schedule"]
+code = ['^\s*-?\s*cron:\s*["\x27]', '\b(?:BackgroundScheduler|AsyncIOScheduler|BlockingScheduler)\(', '\bcron\.schedule\(', '@Scheduled\(', '\bBackgroundTasks\b', '^\s*schedule:', '\bsetInterval\(']
+
+[microservices]
+name = "Mikroserwisy"
+english = "Microservices"
+words = ["micro-?services?", "mikro-?serwis\\w*", "mikrousług\\w*", "distributed systems?", "system\\w* rozproszon\\w+", "service[- ]oriented"]
+code = ['^\s{2}\w[\w-]*:\s*$', '\bEurekaClient\b|\bFeignClient\b', '\bdepends_on:', '\bapi_?gateway\b']
+files = ['(?:^|/)(?:docker-)?compose[\w.-]*\.ya?ml$']
+inside = true
+
+[validation]
+name = "Walidacja danych"
+english = "Data validation"
+concept = true
+needs = ["pydantic", "zod", "yup", "joi", "marshmallow", "validator"]
+words = ["pydantic", "zod", "data validation", "walidacj\\w+(?: danych)?", "json schema"]
+packages = ["pydantic", "zod", "yup", "joi", "marshmallow"]
+code = ['\((?:pydantic\.)?BaseModel\)', '\bz\.object\(', '@(?:field_|model_)?validator\(', '\bField\((?:\.\.\.|default|gt|ge|min_length|description)', '\bmodel_validate(?:_json)?\(', '\.safeParse\(', '\bJoi\.object\(']
+
+[scraping]
+name = "Pobieranie danych ze stron"
+english = "Web scraping"
+concept = true
+needs = ["soup", "cheerio", "scrapy", "lxml", "selectolax", "crawl", "scrape", "htmlparser"]
+words = ["(?:web[- ])?scrap(?:ing|er|ery)", "crawl(?:er|ing)", "beautiful ?soup", "scrapy", "scrapowani\\w+"]
+packages = ["beautifulsoup4", "scrapy", "lxml", "cheerio", "selectolax"]
+code = ['\bBeautifulSoup\(', '\bcheerio\.load\(', '\((?:scrapy\.)?(?:Spider|CrawlSpider)\)', '\.(?:select_one|find_all|css_first)\(', '\blxml\.(?:html|etree)\b', '\bHTMLParser\b']
+
+[react]
+name = "React"
+needs = ["react", "jsx", "tsx"]
+words = ["react(?:\\.?js)?"]
+packages = ["react", "react-dom"]
+code = ['\buse(?:State|Effect|Memo|Callback|Reducer|Ref|Context)(?:<[^>]+>)?\(', '^\s*(?:export default |export )?function [A-Z]\w*\(.*\)?', 'return \(\s*$', '\bcreateRoot\(', 'from ["\x27]react["\x27]']
+parents = ["frontend"]
+
+[frontend]
+name = "Frontend"
+concept = true
+words = ["front-?end\\w*", "user interfaces?", "interfejs\\w* użytkownika", "UI", "aplikacj\\w+ webow\\w+", "web applications?"]
+code = ['<(?:button|form|input|nav|section|main)\b', '\bclassName=', '\bonClick=\{', '\baddEventListener\(', '\bdocument\.querySelector\(']
+
+[nextjs]
+name = "Next.js"
+needs = ["next"]
+words = ["next(?:\\.js|js| js)"]
+packages = ["next"]
+files = ['next\.config\.\w+$', '(?:^|/)app/(?:.+/)?(?:page|layout|route)\.(?:tsx|jsx|ts|js)$']
+code = ['from ["\x27]next/', '^export (?:async )?function (?:GET|POST|PUT|DELETE|generateMetadata|getServerSideProps|getStaticProps)\b', '^["\x27]use (?:client|server)["\x27]', '\bNext(?:Request|Response)\b']
+parents = ["react", "frontend"]
+
+[angular]
+name = "Angular"
+needs = ["@angular"]
+words = ["angular"]
+packages = ["@angular/core"]
+code = ['@(?:Component|Injectable|NgModule|Input|Output)\(', 'from ["\x27]@angular/', '\*ng(?:If|For)=']
+parents = ["frontend", "typescript"]
+
+[vue]
+name = "Vue"
+needs = ["vue"]
+words = ["vue(?:\\.?js)?", "nuxt"]
+packages = ["vue", "nuxt"]
+files = ['\.vue$']
+code = ['\bdefineComponent\(|\bdefineProps\(', '\bcreateApp\(', '\bv-(?:if|for|model)=', 'from ["\x27]vue["\x27]', '<script setup']
+parents = ["frontend"]
+
+[svelte]
+name = "Svelte"
+needs = ["svelte"]
+words = ["svelte(?:kit)?"]
+packages = ["svelte", "@sveltejs/kit"]
+files = ['\.svelte$']
+code = ['\{#(?:if|each)\b', '^\s*\$: ', 'from ["\x27]svelte']
+parents = ["frontend"]
+
+[state]
+name = "Zarządzanie stanem"
+english = "State management"
+concept = true
+words = ["redux", "zustand", "mobx", "state management", "zarządzani\\w+ stanem", "context api"]
+packages = ["redux", "@reduxjs/toolkit", "zustand", "mobx", "jotai", "recoil"]
+code = ['\bcreateSlice\(', '\bconfigureStore\(', '\bcreate(?:<\w+>\(\))?\(\s*\(?(?:persist|set)', '\buse(?:Selector|Dispatch|Store)\(', '\bcreateContext(?:<[^>]+>)?\(', '\buseReducer\(']
+parents = ["frontend"]
+
+[tailwind]
+name = "Tailwind CSS"
+words = ["tailwind(?: ?css)?"]
+packages = ["tailwindcss"]
+files = ['tailwind\.config\.\w+$']
+code = ['className="[^"]*\b(?:flex|grid)\b[^"]*\b(?:gap|px|py|text|bg)-', '@(?:tailwind|apply)\b', '@import ["\x27]tailwindcss']
+parents = ["css"]
+
+[responsive]
+name = "Responsywny wygląd"
+english = "Responsive design"
+concept = true
+words = ["responsive(?: web)?(?: design)?", "rwd", "responsywn\\w+", "mobile[- ]first"]
+code = ['@media[^{]*\((?:max|min)-width', '\b(?:sm|md|lg|xl):[\w-]+', '\bclamp\(', 'name="viewport"']
+
+[accessibility]
+name = "Dostępność"
+english = "Accessibility"
+concept = true
+words = ["accessibility", "a11y", "wcag", "dostępnoś\\w+(?: cyfrow\\w+)?"]
+code = ['\baria-(?:label|live|describedby|expanded|hidden|labelledby)=', '\brole="(?:dialog|alert|status|button|navigation|tab)', '\bprefers-reduced-motion\b', ':focus-visible\b']
+
+[react-native]
+name = "React Native"
+needs = ["react-native", "expo"]
+words = ["react native", "expo"]
+packages = ["react-native", "expo"]
+code = ['from ["\x27]react-native["\x27]', '\bStyleSheet\.create\(', '<(?:View|FlatList|TouchableOpacity|SafeAreaView)\b', '\bNavigationContainer\b']
+parents = ["react", "mobile"]
+
+[mobile]
+name = "Aplikacje mobilne"
+english = "Mobile apps"
+concept = true
+words = ["mobile (?:apps?|applications?|development)", "aplikacj\\w+ mobiln\\w+", "android", "app store", "google play"]
+files = ['AndroidManifest\.xml$', '\.dart$']
+code = ['\b(?:AppCompatActivity|ComponentActivity|ViewModel)\b', '@Composable', '^import android[x.]', '\bStatelessWidget\b|\bStatefulWidget\b', '\bAsyncStorage\.']
+
+[flutter]
+name = "Flutter"
+words = ["flutter", "dart"]
+files = ['\.dart$', 'pubspec\.yaml$']
+inside = true
+code = ['\bWidget build\(', 'extends State(?:less|ful)Widget', "^import 'package:flutter"]
+parents = ["mobile"]
+
+[postgresql]
+name = "PostgreSQL"
+needs = ["postgres", "psycopg", "asyncpg", "neon", "\"pg\"", "'pg'", "jsonb", "timestamptz", "distinct on", "on conflict", "array_agg"]
+words = ["postgre(?:s|sql)", "postgresie", "pg"]
+packages = ["psycopg", "psycopg2", "psycopg2-binary", "asyncpg", "pg", "postgres", "@neondatabase/serverless"]
+code = ['\bpsycopg2?\.(?:connect|pool|AsyncConnection)\b', '\basyncpg\.(?:connect|create_pool)\(', '\bpostgres(?:ql)?(?:\+\w+)?://', 'image:\s*["\x27]?postgres', '\bnew (?:Pool|Client)\(', '(?i)\b(?:jsonb|timestamptz|on conflict|distinct on|array_agg|::bigint|bigserial|gen_random_uuid)\b']
+parents = ["sql"]
+
+[mysql]
+name = "MySQL"
+needs = ["mysql", "maria"]
+words = ["my ?sql", "maria ?db"]
+packages = ["mysql", "mysql2", "pymysql", "mysqlclient", "mysql-connector-python"]
+code = ['\bmysql\.(?:connector|createConnection|createPool)\b', '\bmysqli?_(?:connect|query)\(', 'mysql(?:\+\w+)?://', 'image:\s*["\x27]?(?:mysql|mariadb)', '\bnew PDO\(["\x27]mysql']
+parents = ["sql"]
+
+[sqlite]
+name = "SQLite"
+needs = ["sqlite", "better-sqlite3", "opendatabase"]
+words = ["sqlite3?"]
+packages = ["better-sqlite3", "sqlite3", "aiosqlite", "expo-sqlite"]
+code = ['\bsqlite3\.connect\(', '\bsqlite:///', '\bopenDatabase(?:Sync|Async)?\(', '\bnew Database\(', '^import sqlite3']
+parents = ["sql"]
+
+[sqlserver]
+name = "SQL Server"
+words = ["(?:ms |microsoft )?sql server", "mssql", "oracle(?: db| database)?", "pl/sql", "t-sql"]
+packages = ["mssql", "pyodbc", "pymssql", "cx_oracle", "oracledb"]
+code = ['\bpyodbc\.connect\(', '\bUseSqlServer\(', '(?i)\bnvarchar\b', '\boracledb\.connect\(']
+parents = ["sql"]
+
+[mongodb]
+name = "MongoDB"
+needs = ["mongo"]
+words = ["mongo(?: ?db)?", "document databases?"]
+packages = ["mongodb", "mongoose", "pymongo", "motor"]
+code = ['\bMongoClient\(', '\bmongoose\.(?:connect|model|Schema)\b', '\bnew (?:mongoose\.)?Schema\(', '\.(?:insertOne|updateOne|findOneAndUpdate|aggregate|insert_one|update_one)\(', 'mongodb(?:\+srv)?://']
+parents = ["nosql"]
+
+[elasticsearch]
+name = "Elasticsearch"
+needs = ["elastic", "opensearch", "tsvector", "fts5", "solr"]
+words = ["elastic(?: ?search)?", "opensearch", "elk", "solr", "full[- ]text search", "wyszukiwani\\w+ pełnotekstow\\w+"]
+packages = ["elasticsearch", "@elastic/elasticsearch", "opensearch-py"]
+code = ['\b(?:Async)?Elasticsearch\(', '\bto_tsvector\(', 'image:\s*\S*elasticsearch', '\bts_rank\b', '\bfts5\b', '["\x27](?:multi_match|match_phrase)["\x27]']
+parents = ["nosql"]
+
+[firebase]
+name = "Firebase i Supabase"
+english = "Firebase and Supabase"
+needs = ["firebase", "firestore", "supabase"]
+words = ["firebase", "firestore", "supabase"]
+packages = ["firebase", "firebase-admin", "@supabase/supabase-js", "@supabase/ssr", "supabase"]
+code = ['\b(?:initializeApp|getFirestore|onSnapshot)\(', '\bsupabase\s*\.from\(', '\bcreate(?:Browser|Server)?Client\(', '\bcollection\(db\b', 'from ["\x27](?:firebase|@supabase)/']
+parents = ["nosql"]
+
+[orm]
+name = "ORM"
+words = ["orm", "sql ?alchemy", "prisma", "hibernate", "jpa", "entity framework", "drizzle", "sequelize", "type ?orm"]
+packages = ["sqlalchemy", "sqlmodel", "prisma", "@prisma/client", "typeorm", "sequelize", "drizzle-orm", "hibernate-core"]
+files = ['schema\.prisma$']
+code = ['\bmapped_column\(', '\bprisma\.\w+\.(?:findMany|findUnique|create|update|delete|upsert)\(', '\bColumn\((?:Integer|String|DateTime|ForeignKey|Boolean)', '\brelationship\(', '@(?:Entity|ManyToOne|OneToMany)\b', '\bsessionmaker\(|\bcreate_(?:async_)?engine\(', '\bDbContext\b', '\bpgTable\(', '^model \w+ \{']
+parents = ["sql"]
+
+[migrations]
+name = "Migracje bazy"
+english = "Database migrations"
+concept = true
+words = ["migrations?(?: tools?)?", "migracj\\w+(?: baz\\w*)?", "alembic", "flyway", "liquibase"]
+packages = ["alembic"]
+files = ['(?:^|/)(?:migrations?|versions)/.+\.(?:py|sql|ts|js)$']
+code = ['\bop\.(?:create_table|add_column|drop_column|create_index)\(', '(?i)\balter table\b', '\bdef upgrade\(\)', '\bmigrations\.(?:CreateModel|AddField)\(']
+
+[warehouse]
+name = "Hurtownie danych"
+english = "Data warehouses"
+words = ["snowflake", "big ?query", "redshift", "click ?house", "data warehous\\w+", "hurtowni\\w+ danych", "synapse", "data lakes?", "delta lake", "lakehouse", "fabric"]
+packages = ["snowflake-connector-python", "google-cloud-bigquery", "clickhouse-connect", "clickhouse-driver", "deltalake", "duckdb"]
+code = ['\bsnowflake\.connector\b', '\bbigquery\.Client\(', '\bduckdb\.(?:connect|sql)\(', '\bDeltaTable\b', '\bclickhouse_(?:connect|driver)\b', '\.read_parquet\(', '\{\{ ?(?:ref|source|config)\(']
+
+[docker]
+name = "Docker"
+words = ["docker(?:\\w{1,3})?", "container(?:s|i[sz]ation)?", "kontener\\w*", "konteneryzacj\\w+", "podman"]
+files = ['(?:^|/)Dockerfile[\w.-]*$', '(?:^|/)(?:docker-)?compose[\w.-]*\.ya?ml$', '\.dockerignore$']
+inside = true
+code = ['^\s*(?:RUN|COPY|ENTRYPOINT|CMD|HEALTHCHECK) ', '^FROM \S+', '^\s*(?:image|build|volumes|healthcheck):', '\bdocker (?:build|run|compose|push)\b']
+
+[kubernetes]
+name = "Kubernetes"
+needs = ["apiversion", "kubectl", "helm", "kube"]
+words = ["kubernetes(?:\\w{1,3})?", "k8s", "helm", "openshift", "eks", "aks", "gke", "orkiestracj\\w+ kontener\\w+"]
+files = ['(?:k8s|kubernetes|helm|charts?)/.+\.ya?ml$', 'Chart\.yaml$']
+code = ['^kind:\s*(?:Deployment|Service|Ingress|StatefulSet|ConfigMap|CronJob|Pod)\b', '^apiVersion:\s*(?:apps|batch|networking\.k8s\.io)/', '\bkubectl (?:apply|get|rollout)\b', '\bhelm (?:install|upgrade)\b']
+
+[terraform]
+name = "Terraform"
+words = ["terraform(?:\\w{1,2})?", "infrastructure as code", "infrastruktur\\w+ jako kod", "iac", "pulumi", "bicep", "cloudformation", "ansible"]
+files = ['\.tf$', '\.bicep$', 'playbook[\w-]*\.ya?ml$', '(?:^|/)ansible/.+\.ya?ml$']
+inside = true
+code = ['^(?:resource|module|provider|variable|data) "', '\bterraform (?:init|plan|apply)\b', '^\s*- hosts:', '\bpulumi\.']
+
+[ci-cd]
+name = "CI/CD"
+words = ["ci ?/ ?cd", "continuous (?:integration|delivery|deployment)", "ciągł\\w+ integracj\\w+", "github actions", "gitlab ci", "jenkins\\w*", "azure devops", "argo ?cd", "devops", "circle ?ci", "automatyzacj\\w+ wdrożeń", "deployment pipelines?"]
+files = ['\.github/workflows/.+\.ya?ml$', '\.gitlab-ci\.yml$', 'Jenkinsfile$', 'azure-pipelines\.ya?ml$', '\.circleci/']
+inside = true
+code = ['^\s*-?\s*run:.*\b(?:test|pytest|build|deploy|ruff|lint|mvn|gradle|docker)\b', '^\s*-?\s*(?:run|uses):\s*\S+', '^\s*runs-on:', '^on:\s*', '^\s*stages?:', '\bpipeline \{']
+
+[aws]
+name = "AWS"
+needs = ["boto3", "aws", "lambda"]
+words = ["aws", "amazon web services", "lambda", "s3", "ec2", "bedrock", "sagemaker", "dynamo ?db"]
+packages = ["boto3", "aws-sdk", "@aws-sdk/client-s3", "aws-cdk-lib"]
+code = ['\bboto3\.(?:client|resource|Session)\(', '\bdef (?:lambda_)?handler\(event, context', '\bnew (?:S3|DynamoDB|Lambda)Client\(', '\b(?:put_object|upload_file|download_file)\(', '^resource "aws_', '\bcdk\.Stack\b', 'arn:aws:']
+parents = ["cloud"]
+
+[azure]
+name = "Azure"
+needs = ["azure"]
+words = ["(?:microsoft )?azure", "azure (?:data factory|functions|openai|ml|ai)", "adf"]
+packages = ["azure-identity", "azure-storage-blob", "azure-functions", "@azure/identity"]
+code = ['\bDefaultAzureCredential\(', '\bBlobServiceClient\b', '^from azure\.', '\bAzureOpenAI\(', '^resource "azurerm_', '\bfunc\.HttpRequest\b', '\bazd? (?:deploy|up|webapp|functionapp)\b']
+parents = ["cloud"]
+
+[gcp]
+name = "Google Cloud"
+needs = ["google"]
+words = ["gcp", "google cloud(?: platform)?", "vertex ?ai", "cloud run", "cloud functions"]
+packages = ["google-cloud-storage", "google-cloud-aiplatform", "@google-cloud/storage"]
+code = ['^from google\.cloud\b', '\b(?:storage|bigquery|pubsub_v1|firestore)\.(?:Client|PublisherClient)\(', '\bgcloud (?:run|builds|functions)\b', '\baiplatform\.init\(', '^resource "google_']
+parents = ["cloud"]
+
+[cloud]
+name = "Chmura"
+english = "Cloud"
+concept = true
+words = ["cloud(?: platforms?| services?| computing)?", "chmur\\w*(?: publiczn\\w+)?", "usług\\w* chmurow\\w+", "serverless", "vercel", "netlify", "heroku", "cloudflare", "render"]
+files = ['vercel\.json$', 'render\.yaml$', 'netlify\.toml$', 'fly\.toml$', 'wrangler\.toml$', 'serverless\.ya?ml$', 'Procfile$']
+inside = true
+code = ['^\s*(?:envVars|startCommand|buildCommand|healthCheckPath):', '"(?:rewrites|crons|functions|builds)"\s*:', '^\s*\[(?:build|http_service|vars)\]']
+
+[linux]
+name = "Linux"
+words = ["linux\\w{0,2}", "unix", "ubuntu", "debian", "administracj\\w+ serwer\\w+", "ssh"]
+code = ['\bapt(?:-get)? install\b', '\bsystemctl (?:start|enable|restart)\b', '\bchmod \+?\w+', '^\[(?:Unit|Service|Install)\]', '\bsudo \w+', '\bapk add\b']
+files = ['\.service$', '\.sh$']
+
+[nginx]
+name = "Nginx"
+words = ["nginx", "apache(?: http)?", "reverse proxy", "load balanc\\w+", "traefik", "caddy"]
+files = ['nginx[\w.-]*\.conf$', 'Caddyfile$']
+code = ['\bproxy_pass\b', '^\s*(?:server|location|upstream)\b.*\{', '\breverse_proxy\b', 'image:\s*["\x27]?(?:nginx|traefik|caddy)']
+
+[monitoring]
+name = "Monitorowanie i logi"
+english = "Monitoring and logs"
+concept = true
+needs = ["log", "metric", "prometheus", "sentry", "trace", "telemetry", "health", "monitor"]
+words = ["splunk", "diagnozowani\\w+ .{0,60}log\\w+", "logs?", "logów", "monitoring\\w*", "observability", "prometheus", "grafana", "open ?telemetry", "sentry", "datadog", "logging", "monitorowani\\w+", "logowani\\w+ zdarzeń", "langfuse", "langsmith"]
+packages = ["prometheus-client", "opentelemetry-api", "sentry-sdk", "@sentry/nextjs", "structlog", "loguru", "winston", "pino", "langfuse", "logfire"]
+code = ['\b(?:Counter|Histogram|Gauge)\(\s*["\x27]\w+', '\btracer\.start_as_current_span\(', '\b[sS]entry(?:_sdk)?\.init\(', '\blogging\.(?:getLogger|basicConfig)\(', '\blog(?:ger)?\.(?:info|warning|error|exception)\(', '\bscrape_configs:', '/(?:api/)?health\b']
+
+[testing]
+name = "Testy automatyczne"
+english = "Automated tests"
+concept = true
+words = ["(?:unit|automated|integration|software) test(?:s|ing)?", "test(?:s|ing|y|ów|ami|ach)?", "testy? (?:jednostkow\\w+|automatyczn\\w+|integracyjn\\w+)", "tdd", "qa", "test automation", "automatyzacj\\w+ testów", "testowaln\\w+", "testable", "well-tested"]
+files = ['(?:^|/)tests?/.+\.\w+$', '(?:^|/)test_\w+\.py$', '\.(?:test|spec)\.\w+$', 'Test\.java$']
+inside = true
+code = ['^\s*(?:async )?def test_\w+\(', '^\s*(?:it|test)\(["\x27`]', '@(?:pytest\.(?:fixture|mark\.parametrize)|Test\b|ParameterizedTest)', '^\s*assert \w+', '\bexpect\(.+\)\.\w+', '\bassert(?:Equals|That|True)\(', '\[(?:Fact|Theory|Test)\]']
+
+[pytest]
+name = "pytest"
+needs = ["pytest", "unittest"]
+words = ["py\\.?test", "unittest"]
+packages = ["pytest", "pytest-asyncio"]
+code = ['@pytest\.(?:fixture|mark\.\w+)', '\bpytest\.(?:raises|approx|param)\(', '^\s*(?:async )?def test_\w+\(', '^import pytest', '\(unittest\.TestCase\)']
+parents = ["testing", "python"]
+
+[jest]
+name = "Jest i Vitest"
+english = "Jest and Vitest"
+needs = ["jest", "vitest", "mocha", "testing-library", "describe("]
+words = ["jest", "vitest", "mocha", "react testing library"]
+packages = ["jest", "vitest", "mocha", "@testing-library/react"]
+code = ['\b(?:jest|vi)\.(?:fn|mock|spyOn)\(', '^\s*(?:describe|it|test)\(["\x27`]', '\brender\(<', 'from ["\x27]vitest["\x27]']
+parents = ["testing"]
+
+[junit]
+name = "JUnit"
+needs = ["junit", "testng", "mockito", "assertj"]
+words = ["junit(?: ?5)?", "mockito", "testng", "assertj"]
+packages = ["junit", "junit-jupiter", "mockito-core", "assertj-core"]
+code = ['^\s*@Test\b', '\bassert(?:Equals|That|Throws|True|False)\(', '\b(?:when|verify)\(\w+', '@(?:Mock|InjectMocks|ExtendWith)\b']
+parents = ["testing", "java"]
+
+[e2e]
+name = "Testy w przeglądarce"
+english = "Browser tests"
+words = ["playwright", "selenium", "cypress", "e2e", "end[- ]to[- ]end(?: tests?)?", "puppeteer", "robot framework"]
+packages = ["playwright", "@playwright/test", "selenium", "cypress", "puppeteer"]
+code = ['\bpage\.(?:goto|click|fill|locator|getByRole|get_by_role)\(', '\bwebdriver\.\w+\(', '\bcy\.(?:visit|get|contains)\(', '\bsync_playwright\(', '\bfind_element\(']
+parents = ["testing"]
+
+[typing]
+name = "Typowanie i jakość kodu"
+english = "Typing and code quality"
+concept = true
+needs = ["def ", "dataclass", "tool.", "strict", "protocol", "typevar"]
+words = ["sonar(?:qube)?", "statyczn\\w+ analiz\\w+", "type hints?", "mypy", "pyright", "ruff", "eslint", "clean code", "czyst\\w+ kod\\w*", "code quality", "jakoś\\w+ kodu", "solid", "best practices", "dobr\\w+ praktyk\\w+", "static analysis", "lint(?:ing|er)?"]
+packages = ["mypy", "pyright", "ruff", "eslint", "prettier", "black"]
+files = ['ruff\.toml$', 'mypy\.ini$', 'eslint\.config\.\w+$', '\.pre-commit-config\.yaml$']
+code = ['^\s*(?:async )?def \w+\(.*: .+\) -> ', '^\[tool\.(?:ruff|mypy|black|pyright)', '@dataclass(?:\(|$)', '\b(?:Protocol|TypedDict|Generic\[)', '\bTypeVar\(', '"strict":\s*true']
+
+[architecture]
+name = "Architektura i wzorce"
+english = "Architecture and patterns"
+concept = true
+words = ["design patterns?", "wzorc\\w+ projektow\\w+", "oop", "object[- ]oriented(?: programming| design)?", "programowani\\w+ obiektow\\w+", "software architecture", "architektur\\w+(?: oprogramowania| aplikacji| systemów)?", "ddd", "clean architecture", "hexagonal"]
+code = ['\((?:ABC|Protocol)\)', '@abstractmethod', '^\s*(?:public )?(?:abstract class|interface) \w+', '\bimplements \w+', '^class \w+(?:Repository|Service|Factory|Strategy|Adapter|Handler)\b', '\bextends \w+']
+
+[algorithms]
+name = "Algorytmy i struktury danych"
+english = "Algorithms and data structures"
+concept = true
+needs = ["heapq", "deque", "bisect", "queue", "stack", "visited", "graph", "grid", "sort", "search", "node", "dijkstra", "memo"]
+words = ["dynamic programming", "programowani\\w+ dynamiczn\\w+", "algorithms?(?: and data structures?)?", "algorytm\\w*", "data structures?", "struktur\\w+ danych", "złożoność\\w*(?: obliczeniow\\w+)?", "problem[- ]solving", "algorytmiczn\\w+"]
+code = ['\bheapq\.(?:heappush|heappop|nlargest)\(', '\b(?:deque|PriorityQueue|UnionFind|Trie)\(', '\bbisect(?:_left|_right)?\(', '\bwhile \w+ (?:<|<=) \w+', '\b(?:visited|queue|stack)\s*=\s*', '\bmemo(?:ize)?\b', '\bdijkstra|a_star|astar|bfs|dfs\b']
+
+[pandas]
+name = "pandas"
+needs = ["pandas", "polars"]
+words = ["pandas", "polars", "data analysis", "analiz\\w+ danych", "data wrangling", "przetwarzani\\w+ danych", "data processing", "data science"]
+packages = ["pandas", "polars"]
+code = ['\.(?:groupby|merge|pivot_table|group_by|with_columns|melt|resample)\(', '\bpd\.(?:DataFrame|read_\w+|concat|to_datetime)\(', '\bpl\.(?:DataFrame|read_\w+|col|scan_\w+)\(', '^import (?:pandas|polars)\b']
+parents = ["python"]
+
+[numpy]
+name = "NumPy"
+needs = ["numpy", "scipy"]
+words = ["num ?py", "sci ?py", "numerical computing", "obliczeni\\w+ numeryczn\\w+", "linear algebra", "mathematical modell?ing"]
+packages = ["numpy", "scipy"]
+code = ['\bnp\.(?:dot|linalg|einsum|argsort|argpartition|concatenate|where|cumsum|percentile|quantile)\b', '\bnp\.\w+\(', '^from scipy\b', '^import numpy']
+parents = ["python"]
+
+[etl]
+name = "Potoki danych"
+english = "Data pipelines"
+concept = true
+needs = ["airflow", "prefect", "dagster", "dbt", "extract", "transform", "load", "ingest", "copy", "parquet", "download", "collect", "executemany"]
+words = ["(?:data )?pipelines?", "etl", "elt", "potok\\w*(?: danych)?", "pipeline'?\\w*(?: danych)?", "data engineering", "inżynieri\\w+ danych", "data ingestion", "airflow", "airflowa", "dagster", "prefect", "dbt", "data integration", "integracj\\w+ danych"]
+packages = ["apache-airflow", "prefect", "dagster", "dbt-core", "dbt-postgres"]
+files = ['(?:^|/)dags/.+\.py$', 'dbt_project\.yml$']
+code = ['\b(?:DAG|PythonOperator|BashOperator)\(', '\.to_(?:sql|parquet)\(', '\bCOPY \w+.* FROM\b', '\bexecutemany\(', '\bdef (?:etl|ingest|collect|refresh)_?\w*\(', '\{\{ (?:ref|source|config)\(']
+
+[spark]
+name = "Apache Spark"
+needs = ["spark", "databricks", "dbutils"]
+words = ["(?:apache )?spark(?:\\w{1,2})?", "py ?spark", "databricks", "hadoop", "big data", "flink"]
+packages = ["pyspark", "databricks-sdk"]
+code = ['\bSparkSession\b', '\bspark\.(?:read|sql|createDataFrame|table)\b', '^from pyspark\b', '\bF\.(?:col|when|lit|sum)\(', '\bdbutils\.']
+
+[charts]
+name = "Wizualizacja danych"
+english = "Data visualisation"
+concept = true
+needs = ["matplotlib", "plotly", "seaborn", "streamlit", "gradio", "d3", "chart", "recharts", "dash"]
+words = ["data visuali[sz]ation", "wizualizacj\\w+(?: danych)?", "matplotlib", "plotly", "seaborn", "d3(?:\\.js)?", "chart\\.js", "dashboards?", "dashboard\\w*", "raport\\w*", "reporting", "streamlit", "gradio", "power ?bi", "tableau"]
+packages = ["matplotlib", "plotly", "seaborn", "d3", "chart.js", "recharts", "streamlit", "gradio", "dash", "altair"]
+code = ['\bplt\.(?:plot|figure|subplots|bar|hist|scatter)\(', '\b(?:px|go)\.(?:line|bar|scatter|Figure|Scatter)\(', '\bst\.(?:write|title|plotly_chart|dataframe|sidebar)\b', '\bd3\.(?:select|scale\w+|axis\w+|line)\(', '\bnew Chart\(', '<(?:LineChart|BarChart|AreaChart|PieChart|ResponsiveContainer)\b', '\bgr\.(?:Interface|Blocks)\(', '\bsns\.\w+\(']
+
+[maps]
+name = "Mapy i dane przestrzenne"
+english = "Maps and spatial data"
+concept = true
+needs = ["leaflet", "maplibre", "mapbox", "geo", "shapely", "postgis", "st_", "haversine", "latitude"]
+words = ["gis", "geospatial", "maps?", "map\\w* interaktywn\\w+", "postgis", "leaflet", "mapbox", "maplibre", "dan\\w+ przestrzenn\\w+"]
+packages = ["leaflet", "maplibre-gl", "mapbox-gl", "geopandas", "shapely", "folium", "react-leaflet"]
+code = ['\bnew (?:maplibregl|mapboxgl)\.Map\(', '\bL\.(?:map|marker|tileLayer|geoJSON)\(', '\bgpd\.read_file\(', '\bST_\w+\(', '\b(?:Point|Polygon|LineString)\(', '\bhaversine\b', '"type":\s*"FeatureCollection"']
+
+[machine-learning]
+name = "Uczenie maszynowe"
+english = "Machine learning"
+concept = true
+needs = ["sklearn", "xgboost", "lightgbm", "catboost", "statsmodels"]
+words = ["machine learning", "uczeni\\w+ maszynow\\w+", "ML", "scikit-?learn", "sklearn", "xgboost", "lightgbm", "catboost", "predictive model\\w*", "model\\w* predykcyjn\\w+", "data science", "classification", "regression", "forecast\\w*", "prognoz\\w+"]
+packages = ["scikit-learn", "xgboost", "lightgbm", "catboost", "statsmodels"]
+code = ['\b(?:RandomForest|GradientBoosting|HistGradientBoosting|LogisticRegression|KMeans|XGB|LGBM|CatBoost)\w*\(', '\b(?:cross_val_score|train_test_split|GridSearchCV|TimeSeriesSplit)\(', '\.fit\(\s*\w+', '\.predict(?:_proba)?\(', '^from (?:sklearn|xgboost|lightgbm)\b', '\bPipeline\(\s*\[']
+parents = ["ai"]
+
+[pytorch]
+name = "PyTorch"
+needs = ["torch"]
+words = ["py ?torch", "torch", "lightning"]
+packages = ["torch", "pytorch-lightning", "lightning", "torchvision"]
+code = ['\bloss\.backward\(', '\((?:nn|torch\.nn)\.Module\)', '\b(?:nn|torch\.nn)\.(?:Linear|Conv2d|Embedding|LSTM|TransformerEncoder)\(', '\btorch\.optim\.\w+\(', '\bDataLoader\(', '\boptimizer\.step\(', '^import torch\b', '\btorch\.\w+\(']
+parents = ["deep-learning", "python"]
+
+[tensorflow]
+name = "TensorFlow"
+needs = ["tensorflow", "keras", "jax"]
+words = ["tensor ?flow", "keras", "jax"]
+packages = ["tensorflow", "keras", "jax", "@tensorflow/tfjs"]
+code = ['\bmodel\.compile\(', '\bkeras\.(?:layers|Model|Sequential)\b', '\btf\.(?:keras|data|function|GradientTape)\b', '\blayers\.(?:Dense|Conv2D|LSTM)\(', '^import (?:tensorflow|jax)\b']
+parents = ["deep-learning"]
+
+[deep-learning]
+name = "Sieci neuronowe"
+english = "Neural networks"
+concept = true
+needs = ["torch", "tensorflow", "keras", "jax", "flax"]
+words = ["deep learning", "neural networks?", "sieci\\w* neuronow\\w+", "głębokie\\w* uczeni\\w+", "model training", "trenowani\\w+ modeli", "training (?:of )?(?:ai |ml )?models?"]
+code = ['\bdef forward\(self', '\b(?:epochs?|num_epochs)\b.*(?:range|=)', '\b(?:CrossEntropyLoss|BCEWithLogitsLoss|cross_entropy)\(', '\blearning_rate\b|\blr=', '\bstate_dict\(\)', '\bautocast\(']
+parents = ["ai"]
+
+[transformers]
+name = "Hugging Face"
+needs = ["transformers", "datasets", "sentence_transformers", "huggingface", "diffusers"]
+words = ["hugging ?face", "transformers?", "bert", "transformer\\w*"]
+packages = ["transformers", "datasets", "sentence-transformers", "@huggingface/transformers", "@xenova/transformers"]
+code = ['\bAuto(?:Model\w*|Tokenizer|Processor)\.from_pretrained\(', '\bpipeline\(\s*["\x27][\w-]+["\x27]', '\bload_dataset\(', '\bSentenceTransformer\(', '^from (?:transformers|datasets|sentence_transformers)\b', '\.from_pretrained\(']
+parents = ["deep-learning", "nlp"]
+
+[fine-tuning]
+name = "Dostrajanie modeli"
+english = "Fine-tuning"
+concept = true
+needs = ["peft", "trl", "transformers", "bitsandbytes", "distill", "quantiz", "torch"]
+words = ["fine-?\\s?tun(?:ing|e|ed)", "dostrajani\\w+(?: modeli)?", "lora", "qlora", "peft", "sft", "rlhf", "dpo", "distillation", "destylacj\\w+", "quanti[sz]ation", "kwantyzacj\\w+"]
+packages = ["peft", "trl", "bitsandbytes", "unsloth"]
+code = ['\b(?:LoraConfig|get_peft_model|SFTTrainer|SFTConfig|DPOTrainer)\b', '\bTrainingArguments\(', '\bTrainer\(', '\bBitsAndBytesConfig\(', '\bquantize_(?:dynamic|static)\(', '\bdistill\w*\(', '\bkl_div\(']
+
+[nlp]
+name = "Przetwarzanie języka"
+english = "Natural language processing"
+concept = true
+needs = ["spacy", "nltk", "token", "tfidf", "corpus", "lemma", "stopword", "text", "language"]
+words = ["nlp", "natural language(?: processing)?", "przetwarzani\\w+ języka(?: naturalnego)?", "text processing", "przetwarzani\\w+ tekst\\w+", "tokeni[sz](?:ation|ers?)", "tokenizer\\w*", "tokenizacj\\w+", "named entity recognition", "ner", "text classification", "spacy", "computational linguistics"]
+packages = ["spacy", "nltk", "gensim", "tokenizers", "tiktoken", "stanza"]
+code = ['\bspacy\.load\(', '\bnltk\.\w+', '\b[tT]okenizer(?:\.(?:encode|decode|from_file|from_pretrained)|\()', '\b(?:TfidfVectorizer|CountVectorizer)\(', '\btiktoken\.\w+\(', '\blemma\w*\b', '\bstopwords?\b']
+parents = ["ai"]
+
+[embeddings]
+name = "Embeddingi i wyszukiwanie semantyczne"
+english = "Embeddings and semantic search"
+concept = true
+needs = ["embed", "vector", "bm25", "faiss", "cosine", "rank", "retriev", "similar"]
+words = ["embedding\\w*", "semantic search", "wyszukiwani\\w+ semantyczn\\w+", "vector search", "similarity search", "information retrieval", "retrieval(?: systems?)?", "bm25", "ranking\\w*", "rerank(?:ing|ers?)?", "search engines?", "wyszukiwark\\w+"]
+packages = ["sentence-transformers", "rank-bm25", "faiss-cpu", "fastembed"]
+code = ['\bcosine_similarity\(', '\b(?:embed_documents|embed_query|embedContent|embed_content|generateEmbedding)\(', '\bembeddings\.create\(', '\bfaiss\.Index\w+\(', '\bBM25\w*\(', '\b(?:topk|argpartition)\(', '\bencode\(\s*\w+.*normalize', '\bnormalize\(.*(?:embed|vector)', '(?i)\bembeddings?\s*=']
+
+[vector-database]
+name = "Bazy wektorowe"
+english = "Vector databases"
+needs = ["pgvector", "qdrant", "chroma", "pinecone", "weaviate", "faiss", "milvus", "vector", "hnsw", "ivfflat"]
+words = ["vector (?:databases?|stores?|db)", "baz\\w* wektorow\\w+", "pgvector", "pinecone", "qdrant", "weaviate", "chroma(?: ?db)?", "milvus", "faiss"]
+packages = ["pgvector", "pinecone", "@pinecone-database/pinecone", "qdrant-client", "chromadb", "weaviate-client", "faiss-cpu", "pymilvus"]
+code = ['\b(?:Async)?QdrantClient\(', '\bchromadb\.\w*Client\(', '\bPinecone\(', '\bvector\(\d+\)', '<(?:=|#|-)>\s', '\bupsert\(\s*(?:vectors|collection_name|points)', '\bcreate_collection\(', '\bfaiss\.\w+\(', '\bhnsw\b|\bivfflat\b']
+parents = ["embeddings"]
+
+[rag]
+name = "RAG"
+concept = true
+needs = ["embed", "retriev", "chunk", "vector", "llama_index", "langchain", "document"]
+words = ["rag", "retrieval[- ]augmented(?: generation)?", "generowani\\w+ wspomagan\\w+ wyszukiwaniem", "llama ?index", "chat(?:ting)? with documents", "knowledge bases?", "baz\\w* wiedzy"]
+packages = ["llama-index", "langchain-text-splitters"]
+code = ['\b(?:RecursiveCharacter)?TextSplitter\b', '\b(?:retriev\w+|search)_(?:relevant_)?(?:chunks|documents|context)\(', '\bretrieveRelevantChunks\(', '\bas_retriever\(', '\bVectorStoreIndex\b', '\bRetrievalQA\b|\bcreate_retrieval_chain\(', '\bchunk_(?:size|overlap)\b', '(?i)\bcontext\b.*\bjoin\(.*chunk', '\bsimilarity_search\w*\(', '(?i)\b(?:context|sources)\b[^\n]{0,20}(?:\\n)?\$?\{\w+', '\bmatch_(?:documents|chunks)\b']
+parents = ["llm", "embeddings"]
+
+[llm]
+name = "Modele językowe (LLM)"
+english = "Language models (LLM)"
+needs = ["openai", "anthropic", "claude", "gemini", "genai", "groq", "ollama", "llm", "mistral", "completion", "gpt"]
+words = ["lite ?llm", "llm(?:s|\\w{1,3})?", "large language models?", "(?:duż\\w+ )?model\\w* językow\\w+", "gen(?:erative)? ?ai", "generatywn\\w+(?: ai| sztuczn\\w+ inteligencj\\w+)?", "open ?ai", "claude", "anthropic", "gemini", "gpt(?:-\\w+)?", "chat ?gpt", "ollama", "vllm", "mistral", "llama", "copilot\\w*"]
+packages = ["openai", "anthropic", "@anthropic-ai/sdk", "@google/genai", "@google/generative-ai", "google-genai", "google-generativeai", "groq", "groq-sdk", "ollama", "litellm", "ai", "@ai-sdk/openai", "mistralai", "cohere"]
+code = ['\b(?:chat\.completions|messages|responses)\.(?:create|stream|parse)\(', '\bgenerate(?:_c|C)ontent(?:Stream|_stream)?\(', '\b(?:Async)?(?:OpenAI|Anthropic|Groq)\(', '\bgenai\.(?:Client|GenerativeModel|configure)\(', '\bnew GoogleGen(?:AI|erativeAI)\(', '\b(?:streamText|generateText|generateObject)\(', '\bollama\.(?:chat|generate)\(', '\blitellm\.\w*completion\(', '/v1/chat/completions', '\bsystem_?[pP]rompt\b', '\bmax_(?:output_)?tokens\b', '/api/(?:chat|generate)\b']
+parents = ["ai"]
+
+[prompting]
+name = "Praca z promptami"
+english = "Prompt design"
+concept = true
+needs = ["prompt", "openai", "anthropic", "claude", "gemini", "genai", "groq", "ollama", "llm", "messages"]
+words = ["prompt(?:s|ing|y|ów|ami)?(?: engineering)?", "inżynieri\\w+ promptów", "context engineering", "kontekst\\w* (?:modelu|agenta|llm)", "structured outputs?"]
+code = ['\b(?:SYSTEM|USER)_(?:PROMPT|INSTRUCTION)\w*\s*=', '\b(?:PromptTemplate|ChatPromptTemplate)\b', '\bresponse_(?:schema|format|mime_type)\b|\bresponse(?:Schema|MimeType)\b', '\bsystem(?:Instruction|_instruction)\b', '\{"role":\s*"system"', '\brole:\s*["\x27]system["\x27]', '(?i)\byou are an? (?:expert|assistant|helpful)']
+parents = ["llm"]
+
+[agents]
+name = "Agenci AI"
+english = "AI agents"
+needs = ["agent", "tool", "function"]
+words = ["agno", "multiagentow\\w+", "(?:microsoft )?(?:ai )?agent framework", "(?:ai |llm |autonomous |multi-?)?agents?(?: systems?| development| orchestration)?", "agent\\w*(?: ai)?", "agentic(?: ai| workflows?| systems?)?", "agentow\\w+", "wieloagentow\\w+", "tool(?:[- ]use|[- ]?calling|s calling)", "function calling", "crew ?ai", "autogen", "semantic kernel"]
+packages = ["openai-agents", "pydantic-ai", "crewai", "autogen", "claude-agent-sdk", "smolagents", "@openai/agents", "google-adk"]
+code = ['@(?:\w+\.)?(?:function_)?tool\b', '\btool_(?:calls|choice|use|results?)\b', '\btools\s*[=:]\s*\[', '\bAgent\(\s*$|\bAgent\(\s*(?:name|model|["\x27])', '\bfunction(?:_c|C)all(?:ing|s)?\b', '\bfunction_?[dD]eclarations\b', '\b(?:create_react_agent|create_agent|AgentExecutor|Runner\.run)\b', '\bhandoffs?\s*=']
+parents = ["llm"]
+
+[langchain]
+name = "LangChain i LangGraph"
+english = "LangChain and LangGraph"
+needs = ["langchain", "langgraph"]
+words = ["lang ?chain", "lang ?graph", "llama ?index"]
+packages = ["langchain", "langgraph", "langchain-openai", "langchain-core", "@langchain/core", "@langchain/langgraph"]
+code = ['\bStateGraph\(', '\.add_(?:node|edge|conditional_edges)\(', '\bChatPromptTemplate\b', '\bChat(?:OpenAI|Anthropic|GoogleGenerativeAI)\(', '^from lang(?:chain|graph)\w*\b', 'from ["\x27]@langchain/']
+parents = ["agents", "llm"]
+
+[mcp]
+name = "MCP"
+needs = ["mcp", "modelcontextprotocol"]
+words = ["mcp", "model context protocol"]
+packages = ["mcp", "@modelcontextprotocol/sdk", "fastmcp"]
+code = ['\bFastMCP\(', '@(?:mcp|server)\.(?:tool|resource|prompt)\(', '\bClientSession\(', '\bnew McpServer\(', '^from (?:mcp|fastmcp)\b', '"mcpServers"']
+parents = ["agents"]
+
+[evals]
+name = "Ocena jakości AI"
+english = "AI evaluation"
+concept = true
+needs = ["metric", "score", "eval", "benchmark", "recall", "precision", "accuracy"]
+words = ["ndcg", "mrr", "ranking metrics?", "metryk\\w* ranking\\w*", "(?:llm |model |ai )?evals?", "(?:llm |model |ai )?evaluation(?: of models| frameworks?)?", "ewaluacj\\w+(?: modeli| odpowiedzi)?", "benchmark\\w*", "ragas", "deepeval", "promptfoo", "ab test\\w*", "a/b test\\w*", "metryk\\w+ jakości"]
+packages = ["ragas", "deepeval", "promptfoo", "evaluate"]
+code = ['\b(?:precision|recall|f1|accuracy|roc_auc)_score\(', '\b(?:ndcg|mrr|recall_at|precision_at|hit_rate)\w*\b', '\bconfusion_matrix\(', '\bclassification_report\(', '\bdef (?:evaluate|benchmark|score)\w*\(', '(?i)\b(?:judge|grader?)\w*\(']
+
+[guardrails]
+name = "Bezpieczne AI"
+english = "Safe AI"
+concept = true
+words = ["guardrails?", "responsible ai", "ai (?:safety|security|governance)", "prompt injection", "bezpieczeństw\\w+ ai", "hallucinations?", "halucynacj\\w+", "ai act"]
+packages = ["guardrails-ai", "nemoguardrails", "presidio-analyzer"]
+code = ['(?i)\bguardrails?\w*\b', '(?i)\bmoderation(?:s)?\b.*\(', '(?i)\bprompt_?injection\b', '\bAnalyzerEngine\(', '(?i)\bredact\w*\(', '(?i)\bsanitiz\w+\(']
+
+[mlops]
+name = "MLOps"
+concept = true
+needs = ["mlflow", "wandb", "onnx", "joblib", "bentoml", "dvc", "ray", "zenml"]
+words = ["ml ?ops", "llm ?ops", "mlflow", "kubeflow", "model (?:deployment|serving|monitoring|registry|versioning)", "wdrażani\\w+ modeli", "wersjonowani\\w+ modeli", "weights ?(?:&|and) ?biases", "wandb", "dvc"]
+packages = ["mlflow", "wandb", "dvc", "bentoml", "ray", "zenml"]
+code = ['\bmlflow\.(?:log_\w+|start_run|set_experiment|register_model)\(', '\bwandb\.(?:init|log)\(', '\bort\.InferenceSession\(|\bInferenceSession\(', '\btorch\.onnx\.export\(', '\bjoblib\.(?:dump|load)\(', '@bentoml\.', '\bInferenceSession\.create\(']
+
+[computer-vision]
+name = "Rozpoznawanie obrazu"
+english = "Computer vision"
+concept = true
+needs = ["cv2", "opencv", "yolo", "torchvision", "pil", "tesseract", "mediapipe", "vision", "image"]
+words = ["computer vision", "image (?:recognition|processing|classification|segmentation)", "rozpoznawani\\w+ obraz\\w+", "przetwarzani\\w+ obraz\\w+", "wizj\\w+ komputerow\\w+", "open ?cv", "yolo\\w*", "object detection", "detekcj\\w+ obiektów", "ocr", "vlm"]
+packages = ["opencv-python", "opencv-python-headless", "ultralytics", "torchvision", "pillow", "pytesseract", "mediapipe", "timm"]
+code = ['\bcv2\.\w+\(', '\bYOLO\(', '\btorchvision\.(?:models|transforms)\b', '\bImage\.open\(', '\bpytesseract\.\w+\(', '\bbounding_?box\w*\b', '\bmediapipe\b']
+parents = ["ai"]
+
+[speech]
+name = "Mowa i dźwięk"
+english = "Speech and audio"
+concept = true
+needs = ["speech", "audio", "whisper", "vosk", "voice", "microphone", "librosa"]
+words = ["speech(?:[- ]to[- ]text| recognition| processing)?", "asr", "tts", "text[- ]to[- ]speech", "rozpoznawani\\w+ mowy", "syntez\\w+ mowy", "whisper", "audio(?: processing)?", "voice(?: ai| assistants?| bots?)?", "voicebot\\w*", "dźwięk\\w*"]
+packages = ["openai-whisper", "faster-whisper", "vosk", "librosa", "soundfile", "pyttsx3", "torchaudio"]
+code = ['\bwhisper\.load_model\(|\bWhisperModel\(', '\blibrosa\.\w+', '\b(?:Kaldi|Vosk)Recognizer\(|\bvosk\b', '\bSpeechRecognition\b', '\bspeechSynthesis\b', '\bAudioWorklet\w*\b', '\bnew AudioContext\(', '\bsample_?[rR]ate\b', '\bgetUserMedia\(']
+
+[browser-ai]
+name = "Modele w przeglądarce"
+english = "Models in the browser"
+concept = true
+needs = ["onnx", "webgpu", "navigator.gpu", "webassembly", "tfjs", "wasm"]
+words = ["onnx", "web ?gpu", "web ?assembly", "wasm", "edge ai", "on-device", "tensorflow\\.js", "transformers\\.js"]
+packages = ["onnxruntime-web", "onnxruntime", "@huggingface/transformers", "@tensorflow/tfjs"]
+code = ['\bort\.InferenceSession\b', '\bnavigator\.gpu\b', '\bWebAssembly\.\w+', '\bnew Worker\(', '\bonnxruntime\b', '\bexecutionProviders\b', '[\"\x27]webgpu[\"\x27]']
+
+[time-series]
+name = "Szeregi czasowe"
+english = "Time series"
+concept = true
+needs = ["pandas", "polars", "prophet", "statsmodels", "sklearn", "lag", "forecast", "time series", "timeseries", "time_series"]
+words = ["time[- ]series", "szereg\\w+ czasow\\w+", "forecasting", "prognozowani\\w+", "demand forecasting", "prophet", "arima", "anomaly detection", "wykrywani\\w+ anomalii"]
+packages = ["prophet", "statsmodels", "darts", "sktime"]
+code = ['\b(?:Prophet|ARIMA|SARIMAX|ExponentialSmoothing)\(', '\.shift\(\d+\)', '\.rolling\(', '\bTimeSeriesSplit\(', '\blag_?\d+\b|\blags\b', '\bIsolationForest\(']
+
+[optimisation]
+name = "Optymalizacja i symulacje"
+english = "Optimisation and simulation"
+concept = true
+needs = ["ortools", "pulp", "cvxpy", "gym", "scipy", "simpy", "simulat", "optimi"]
+words = ["(?:mixed[- ])?(?:integer )?linear programming", "milp", "gymnasium", "torchrl", "RL", "programowani\\w+ liniow\\w+", "(?:mathematical |combinatorial )?optimi[sz]ation(?: models?| problems?)?", "optymalizacj\\w+(?: matematyczn\\w+)?", "or-?tools", "simulations?", "symulacj\\w+", "reinforcement learning", "uczeni\\w+ ze wzmocnieniem", "operations research"]
+packages = ["ortools", "pulp", "cvxpy", "simpy", "gymnasium", "stable-baselines3"]
+code = ['\bcp_model\.CpModel\(', '\bpywrapcp\.\w+', '\bpulp\.Lp\w+\(', '\bcp\.(?:Minimize|Maximize|Problem)\(', '\bgym(?:nasium)?\.make\(', '\bscipy\.optimize\b|\bminimize\(', '\bsimpy\.Environment\(']
+
+[automation]
+name = "Automatyzacja procesów"
+english = "Process automation"
+concept = true
+words = ["automation\\w*", "automat(?:e|ing)\\b", "automatyzowani\\w+", "automatyzacj\\w+(?: proces\\w+)?", "n8n", "zapier", "make\\.com", "power automate", "rpa", "ui ?path", "process automation", "workflow automation", "skrypt\\w* automatyzując\\w+"]
+files = ['(?:^|/)scripts?/.+\.(?:py|sh|js|ts|ps1)$']
+code = ['\bargparse\.ArgumentParser\(', '\bsubprocess\.(?:run|Popen|check_output)\(', '"nodes":\s*\[', '\b(?:typer|click)\.\w+\(', '\bpyautogui\.', '\bshutil\.\w+\(', '^if __name__ == ["\x27]__main__["\x27]']
+
+[webhooks]
+name = "Webhooki"
+english = "Webhooks"
+words = ["web ?hooks?", "webhook\\w*"]
+code = ['(?i)\bwebhooks?\b.*[(\{=]', '["\x27`/]webhooks?\b', '\bconstructEvent\(', '(?i)x-hub-signature']
+parents = ["api-integration"]
+
+[payments]
+name = "Płatności"
+english = "Payments"
+needs = ["stripe", "payment"]
+words = ["payments?", "płatnoś\\w+", "stripe", "przelewy24", "payu", "checkout"]
+packages = ["stripe", "@stripe/stripe-js"]
+code = ['\bstripe\.(?:checkout|customers|paymentIntents|webhooks|subscriptions)\b', '\bnew Stripe\(', '\bloadStripe\(', '(?i)\bpayment_?intent\w*\b']
+
+[messaging]
+name = "Powiadomienia i boty"
+english = "Notifications and bots"
+concept = true
+needs = ["smtp", "mail", "discord", "telegram", "slack", "bot", "notif"]
+words = ["chat ?bots?", "chatbot\\w*", "bot(?:s|y|ów)?", "slack", "discord", "telegram", "e-?mails?", "powiadomie\\w+", "notifications?"]
+packages = ["discord.py", "python-telegram-bot", "aiogram", "nodemailer", "resend", "slack-sdk", "slack-bolt"]
+code = ['\bsmtplib\.SMTP\w*\(', '\bnodemailer\.createTransport\(', '\bresend\.emails\.send\(', '\b(?:discord|telegram|slack)\.\w+', '\bNotification\.requestPermission\(', '\bsend_?[eE]?[mM]ail\w*\(', '@bot\.(?:command|event|message)']
+
+[files]
+name = "Praca z plikami i dokumentami"
+english = "Files and documents"
+concept = true
+words = ["pdf", "excel(?:\\w{1,2})?", "documents? processing", "przetwarzani\\w+ dokument\\w+", "csv", "xml", "json", "document intelligence", "idp"]
+packages = ["pypdf", "pdfplumber", "pymupdf", "openpyxl", "python-docx", "pdf-parse", "xlsx", "reportlab", "weasyprint"]
+code = ['\bPdfReader\(', '\bpdfplumber\.open\(', '\bfitz\.open\(', '\bopenpyxl\.\w+', '\bcsv\.(?:reader|writer|DictReader|DictWriter)\(', '\bET\.(?:parse|fromstring|iterparse)\(', '\bpdfParse\(', '\bDocument\(\)', '\bSimpleDocTemplate\(']
+
+[wordpress]
+name = "CMS: WordPress, Shopify"
+english = "Content management with WordPress or Shopify"
+needs = ["wp_", "wordpress", "add_action", "add_filter", "liquid", "shopify", "{%"]
+words = ["word ?press\\w*", "woo ?commerce", "cms\\w*", "shopify", "wtycz\\w+"]
+code = ['\badd_(?:action|filter|shortcode)\(', '\bwp_(?:enqueue_\w+|insert_post|query)\b', '\{%-?\s*(?:schema|render|liquid)\b', '\bget_template_part\(']
+files = ['\.liquid$', 'wp-content/']
+
+[iot]
+name = "Mikrokontrolery i IoT"
+english = "Microcontrollers and IoT"
+concept = true
+needs = ["arduino", "esp", "mqtt", "gpio", "serial", "machine", "wifi"]
+words = ["iot", "embedded(?: systems?)?", "arduino", "esp32", "esp8266", "raspberry ?pi", "mikrokontroler\\w*", "stm32", "mqtt", "firmware", "system\\w* wbudowan\\w+", "rtos"]
+files = ['\.ino$', 'platformio\.ini$']
+packages = ["paho-mqtt", "mqtt", "rpi.gpio", "gpiozero", "pyserial"]
+code = ['\bvoid (?:setup|loop)\(\)', '\b(?:digitalWrite|analogRead|pinMode)\(', '\bWiFi\.begin\(', '\bmqtt\.(?:Client|connect)\(', '\bSerial\.(?:begin|print\w*)\(', '\bGPIO\.\w+\(', '\bmachine\.Pin\(']
+
+[games]
+name = "Gry i grafika 3D"
+english = "Games and 3D graphics"
+concept = true
+needs = ["three", "pygame", "unity", "phaser", "canvas", "webgl", "game"]
+words = ["games?(?: development)?", "unity", "unreal", "game ?dev", "three\\.?js", "webgl", "3d", "gry", "pygame", "godot"]
+packages = ["three", "phaser", "pygame", "@react-three/fiber"]
+code = ['\bnew THREE\.\w+\(', '\bpygame\.\w+', '\bMonoBehaviour\b', '\brequestAnimationFrame\(', '\bnew Phaser\.\w+', '\bgetContext\(["\x27](?:webgl2?|2d)["\x27]\)', '\bGameObject\b']
+
+[git]
+name = "Git"
+words = ["git(?:\\w{1,3})?", "git ?hub", "git ?lab", "version control", "kontrol\\w+ wersji", "bitbucket", "pull requests?", "code reviews?"]
+visible = "account"
+
+[i18n]
+name = "Wiele języków w aplikacji"
+english = "Multilingual applications"
+concept = true
+words = ["i18n", "internationali[sz]ation", "locali[sz]ation", "wielojęzyczn\\w+", "tłumacze\\w+ interfejsu"]
+packages = ["i18next", "react-i18next", "next-intl", "@formatjs/intl"]
+code = ['\buseTranslations?\(', '\bi18n(?:ext)?\.\w+', '\bIntl\.\w+Format\(', '\bgettext\(', '\btoLocaleString\(', '\blocale\s*===?']
+
+[ai]
+name = "Sztuczna inteligencja"
+english = "Artificial intelligence"
+concept = true
+words = ["AI", "artificial intelligence", "sztuczn\\w+ inteligencj\\w+"]
+
+[backend]
+name = "Backend"
+concept = true
+words = ["back-?end\\w*", "server[- ]side(?: development)?"]
+
+[nosql]
+name = "Bazy NoSQL"
+english = "NoSQL databases"
+words = ["no-?sql", "nierelacyjn\\w+(?: i/lub nierelacyjn\\w+)?(?: baz\\w*(?: danych)?)?", "non-relational(?: databases?)?"]
+
+[graphs]
+name = "Bazy grafowe"
+english = "Graph databases"
+words = ["knowledge graphs?", "neo4j", "rdf", "sparql", "graph databases?", "baz\\w* grafow\\w+", "graf\\w* wiedzy"]
+packages = ["neo4j", "rdflib", "neo4j-driver", "networkx"]
+code = ['\bGraphDatabase\.driver\(', '\bMATCH \(\w*:', '\brdflib\.\w+', '\bnx\.(?:DiGraph|Graph)\(']
+
+[gpu]
+name = "Obliczenia na GPU"
+english = "GPU computing"
+words = ["gpu", "cuda", "kart\\w+ graficzn\\w+"]
+code = ['\.to\(["\x27]cuda', '\btorch\.cuda\.\w+', '\bdevice\s*=\s*["\x27]cuda', '\bautocast\(', '\bCUDAExecutionProvider\b', '\bcupy\b']
+parents = ["deep-learning"]
+
+[r-language]
+name = "R"
+words = ["język(?:a|u)? R", "R(?=(?:,|/| lub| i| or| and) |$)", "tidyverse"]
+files = ['\.r$']
+inside = true
+code = ['<- function\(', '^library\(', '%>%|\|>']
+
+[lua]
+name = "Lua"
+words = ["lua"]
+files = ['\.lua$']
+inside = true
+code = ['^\s*(?:local )?function [\w.:]+\(', '^\s*local \w+ =']
+
+[desktop]
+name = "Aplikacje desktopowe"
+english = "Desktop applications"
+words = ["qt", "pyqt\\d?", "pyside\\d?", "tkinter", "wpf", "winforms", "electron", "swing", "java ?fx", "desktop applications?", "aplikacj\\w+ (?:desktopow|okienkow)\\w+"]
+packages = ["pyqt5", "pyqt6", "pyside6", "electron", "customtkinter"]
+code = ['\bQApplication\(', '\btk\.Tk\(\)|\bctk\.CTk\(', '\bnew BrowserWindow\(', '\bextends J(?:Frame|Panel)\b', '\bextends Application\b', '\bQWidget\b|\bQMainWindow\b', '\b: Window\b']
+
+[networking]
+name = "Sieci komputerowe"
+english = "Computer networks"
+words = ["networking", "tcp(?:/ip)?", "udp", "sieci\\w* komputerow\\w+", "socket programming", "network (?:fundamentals|protocols)"]
+code = ['\bsocket\.socket\(', '\basyncio\.(?:start_server|open_connection)\(', '\bnew ServerSocket\(', '\bnet\.(?:createServer|Listen|Dial)\(', '\bscapy\b']
+
+[ai-tools]
+name = "Narzędzia AI w programowaniu"
+english = "AI coding tools"
+visible = "no"
+words = ["claude code", "codex", "cursor", "(?:github )?copilot", "ai[- ](?:assisted|driven|powered) (?:software )?(?:development|coding|programming)(?: tools?)?", "narzędzi\\w* AI wspierając\\w+(?: \\w+)?", "vibe[- ]coding", "ai (?:coding )?tools"]
+
+[beyond]
+name = "Poza kodem"
+english = "Not visible in code"
+visible = "no"
+words = ["communication(?: skills)?", "komunikatywn\\w+", "umiejętnoś\\w+ (?:komunikacji|pracy zespołowej|pracy w zespole)", "team ?work", "team player", "współprac\\w+", "prac\\w+ (?:zespołow\\w+|w zespole)", "(?:język\\w* )?angielsk\\w+", "english(?: language)?", "polish(?: language)?", "język\\w* (?:polski\\w*|niemiecki\\w*)", "german", "agile", "scrum", "kanban", "sdlc", "jira", "confluence", "bpmn", "uml", "analytical (?:thinking|skills)", "analityczn\\w+ myśleni\\w+", "myśleni\\w+ analityczn\\w+", "samodzielnoś\\w+", "dokładnoś\\w+", "sumiennoś\\w+", "kreatywnoś\\w+", "zaangażowani\\w+", "stakeholder\\w*", "wykształceni\\w+", "studi(?:a|ów|um)", "student\\w*", "degree", "bachelor\\w*", "master'?s", "praw\\w* jazdy", "ms office", "pakiet\\w* office", "leadership", "mentoring", "ability to work independently", "willingness to learn", "chęć (?:nauki|rozwoju)", "consulting"]
