@@ -1,122 +1,127 @@
 import asyncio
-import time
-from collections import OrderedDict
+import json
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Literal
+from weakref import WeakValueDictionary
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from requisight.github import GitHubError, LimitReached, UnknownAccount, login_from, read_account
+from requisight.analysis import Analysis, mark_of
+from requisight.github import UnknownAccount, login_from, read_account
+from requisight.llm import Llm, connection
 from requisight.paths import PACKAGE
 from requisight.reader import reader
-from requisight.search import Answer, Shelf
+from requisight.search import Shelf
+from requisight.settings import Settings
+from requisight.store import Store, open_store
 
 PAGE = PACKAGE / "page"
-KEPT_ACCOUNTS = 8
-KEPT_SECONDS = 3600
-THRESHOLD = 0.7
+HOUR = 3_600
+log = logging.getLogger("requisight")
 
-app = FastAPI(title="Requisight", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
-shelves: OrderedDict[str, tuple[float, Shelf]] = OrderedDict()
-reading: dict[str, asyncio.Lock] = {}
+reading: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
 
 
-class Question(BaseModel):
+class Order(BaseModel):
     login: str = Field(min_length=1, max_length=80)
-    requirements: list[str] = Field(min_length=1, max_length=30)
+    offer: str = Field(min_length=3, max_length=20_000)
+    language: Literal["pl", "en"] = "pl"
 
 
-class ProofView(BaseModel):
-    repo: str
-    path: str
-    line: int
-    start: int
-    code: list[str]
-    url: str
+async def clean(store: Store) -> None:
+    while True:
+        try:
+            await asyncio.to_thread(store.clean)
+        except Exception:
+            log.exception("Old code was not deleted, the next attempt is in an hour")
+        await asyncio.sleep(HOUR)
 
 
-class FindingView(BaseModel):
-    skill: str | None
-    state: str
-    proofs: list[ProofView]
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings = Settings.read()
+    app.state.settings = settings
+    app.state.store = await asyncio.to_thread(open_store, settings.database, reader())
+    cleaning = asyncio.create_task(clean(app.state.store))
+    async with connection(settings.account, settings.token) as app.state.http:
+        yield
+    cleaning.cancel()
+    await asyncio.to_thread(app.state.store.close)
 
 
-class AnswerView(BaseModel):
-    requirement: str
-    verdict: str
-    findings: list[FindingView]
-
-
-class Report(BaseModel):
-    login: str
-    repositories: int
-    files: int
-    answers: list[AnswerView]
-
-
-def view(answer: Answer) -> AnswerView:
-    return AnswerView(
-        requirement=answer.requirement,
-        verdict=answer.verdict,
-        findings=[
-            FindingView(
-                skill=finding.skill.name if finding.skill else None,
-                state=finding.state,
-                proofs=[
-                    ProofView(
-                        repo=proof.source.repo,
-                        path=proof.source.path,
-                        line=proof.line + 1,
-                        start=proof.start + 1,
-                        code=proof.code,
-                        url=proof.url,
-                    )
-                    for proof in finding.proofs
-                ],
-            )
-            for finding in answer.findings
-        ],
-    )
+app = FastAPI(
+    title="Requisight", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json", lifespan=lifespan
+)
 
 
 async def shelf_for(login: str) -> Shelf:
-    key = login.lower()
-    async with reading.setdefault(key, asyncio.Lock()):
-        kept = shelves.get(key)
-        if kept and time.monotonic() - kept[0] < KEPT_SECONDS:
-            shelves.move_to_end(key)
-            return kept[1]
-        sources = await read_account(login)
-        shelf = await asyncio.to_thread(Shelf, login, sources, reader(), THRESHOLD)
-        shelves[key] = (time.monotonic(), shelf)
-        while len(shelves) > KEPT_ACCOUNTS:
-            shelves.popitem(last=False)
-        asyncio.get_running_loop().call_later(KEPT_SECONDS, forget, key, shelf)
-        return shelf
+    store: Store = app.state.store
+    async with reading.setdefault(login.lower(), asyncio.Lock()):
+        kept = await asyncio.to_thread(store.shelf, login)
+        if kept:
+            return kept
+        account = await read_account(login, app.state.settings.github)
+        shelf = await asyncio.to_thread(Shelf.build, login, account.sources, reader(), about=account.about)
+        return await asyncio.to_thread(store.keep_shelf, shelf)
 
 
-def forget(key: str, shelf: Shelf) -> None:
-    if key in shelves and shelves[key][1] is shelf:
-        del shelves[key]
+async def model_for_today() -> tuple[Llm | None, str]:
+    settings: Settings = app.state.settings
+    if not (settings.account and settings.token):
+        return None, "no_key"
+    if await asyncio.to_thread(app.state.store.spent) >= settings.neurons:
+        return None, "ai_limit"
+    return Llm(app.state.http, settings.model), ""
 
 
-@app.post("/api/search")
-async def search(question: Question) -> Report:
-    requirements = [line.strip()[:240] for line in question.requirements if line.strip()]
-    if not requirements:
-        raise HTTPException(422, "no_requirements")
+async def events_for(order: Order) -> AsyncIterator[dict]:
+    store: Store = app.state.store
     try:
-        shelf = await shelf_for(login_from(question.login))
-    except UnknownAccount as error:
-        raise HTTPException(404, "unknown_account") from error
-    except LimitReached as error:
-        raise HTTPException(429, "github_limit") from error
-    except GitHubError as error:
-        raise HTTPException(502, "github_error") from error
-    answers = await asyncio.to_thread(lambda: [view(shelf.search(line)) for line in requirements])
-    repositories = len({source.repo for source in shelf.sources})
-    return Report(login=shelf.login, repositories=repositories, files=len(shelf.sources), answers=answers)
+        login = login_from(order.login)
+    except UnknownAccount:
+        yield {"type": "problem", "code": "unknown_account"}
+        return
+    mark = mark_of(login, order.offer, order.language)
+    kept = await asyncio.to_thread(store.report, mark)
+    if kept:
+        for event in kept:
+            yield event
+        return
+    llm, note = await model_for_today()
+    if note:
+        yield {"type": "note", "code": note}
+    analysis = Analysis(login, order.offer, order.language, llm, shelf_for)
+    told = []
+    try:
+        async for event in analysis.events():
+            if event["type"] != "step":
+                told.append(event)
+            yield event
+    finally:
+        if llm and llm.neurons:
+            asyncio.get_running_loop().run_in_executor(None, store.spend, llm.neurons)
+    if analysis.whole and told and told[-1]["type"] == "done":
+        await asyncio.to_thread(store.keep_report, mark, login, told)
+
+
+async def lines_for(order: Order) -> AsyncIterator[str]:
+    try:
+        async for event in events_for(order):
+            yield json.dumps(event, ensure_ascii=False) + "\n"
+    except Exception:
+        log.exception("The answer broke off")
+        yield json.dumps({"type": "problem", "code": "failed"}) + "\n"
+
+
+@app.post("/api/analyses")
+async def analyse(order: Order) -> StreamingResponse:
+    headers = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+    return StreamingResponse(lines_for(order), media_type="application/x-ndjson", headers=headers)
 
 
 @app.get("/api/health")

@@ -97,8 +97,10 @@ inside = true
 code = ['^\s*(?:private |public |override )*func \w+', '^\s*(?:struct|class) \w+.*: (?:View|UIViewController)', '^import (?:SwiftUI|UIKit)']
 
 [shell]
-name = "Bash"
-words = ["bash", "shell", "skrypt\\w* powłoki", "shell script\\w*", "powershell"]
+name = "Skrypty powłoki"
+english = "Shell scripts"
+words = ["bash", "windows batch", "skrypt\\w* wsadow\\w+", "shell", "skrypt\\w* powłoki", "shell script\\w*", "powershell"]
+products = { "Bash" = "\\bbash|\\.sh\\b|/bin/sh", "PowerShell" = "power ?shell|\\.ps1\\b", "Windows Batch" = "(?:windows )?batch|\\.bat\\b" }
 files = ['\.(?:sh|bash|ps1|bat)$']
 inside = true
 code = ['^\s*(?:for|if|while) .*(?:; (?:do|then)|\{)', '^#!/(?:usr/)?bin/(?:env )?(?:ba|z)?sh', '^\s*function \w+', '\$\(\w+']
@@ -190,6 +192,7 @@ parents = ["rest-api", "typescript", "express"]
 name = "Laravel"
 needs = ["illuminate", "symfony", "route::"]
 words = ["laravel", "symfony"]
+products = { "Laravel" = "laravel|illuminate", "Symfony" = "symfony" }
 packages = ["laravel/framework", "symfony/framework-bundle"]
 code = ['\bRoute::\w+\(', 'extends (?:Model|Controller)\b', '^use (?:Illuminate|Symfony)\\']
 parents = ["php", "rest-api"]
@@ -252,6 +255,7 @@ code = ['@(?:functools\.)?(?:lru_cache|cache|cached|cached_property|Cacheable)(?
 name = "Redis"
 needs = ["redis", "valkey"]
 words = ["redis", "valkey", "memcached"]
+products = { "Redis" = "redis", "Valkey" = "valkey", "Memcached" = "memcache" }
 packages = ["redis", "ioredis", "aioredis"]
 code = ['\bredis\.(?:asyncio\.)?(?:Redis|from_url|StrictRedis|createClient)\(', '\bnew Redis\(', '\b(?:r|redis|client)\.(?:setex|hset|hget|zadd|lpush|rpush|publish|xadd|incr|expire)\(', 'image:\s*["\x27]?redis', '^(?:import|from) redis\b']
 parents = ["caching", "nosql"]
@@ -261,8 +265,9 @@ name = "Kolejki i brokery wiadomości"
 english = "Message queues"
 needs = ["kafka", "rabbit", "amqp", "pika", "celery", "bullmq", "queue", "taskiq", "pubsub", "sqs"]
 words = ["message (?:queues?|brokers?)", "queues?", "kolej\\w+(?: wiadomości)?", "kafka", "kafki", "kafką", "rabbit ?mq", "celery", "event[- ]driven", "pub/?sub", "sqs", "brok\\w+ wiadomości", "taskiq", "nats"]
+products = { "Kafka" = "kafk", "RabbitMQ" = "rabbit ?mq|amqp|\\bpika\\b", "Celery" = "celery", "Amazon SQS" = "\\bsqs\\b", "Taskiq" = "taskiq", "NATS" = "\\bnats\\b", "Pub/Sub" = "pub/?sub" }
 packages = ["kafka-python", "confluent-kafka", "aiokafka", "kafkajs", "pika", "celery", "amqplib", "bullmq", "bull", "taskiq", "rq"]
-code = ['@(?:\w+\.)?(?:shared_)?task\b', '\bKafka(?:Producer|Consumer|Template|Listener)\b', '\b(?:basic_publish|basic_consume|queue_declare|assertQueue)\(', '\bCelery\(', '\bnew (?:Queue|Worker|Kafka)\(', '\.delay\(|\.apply_async\(', '\bproducer\.(?:send|produce)\(', 'image:\s*\S*(?:kafka|rabbitmq)']
+code = ['@(?:\w+\.)?(?:shared_)?task\b', '\b(?:AIO|Reactive)?Kafka(?:Producer|Consumer|Template|Listener)\b', '\bbootstrap[._]servers\b', '\b(?:basic_publish|basic_consume|queue_declare|assertQueue)\(', '\bCelery\(', '\bnew (?:Queue|Worker|Kafka)\(', '\.delay\(|\.apply_async\(', '\bproducer\.(?:send|produce)\(', 'image:\s*\S*(?:kafka|rabbitmq)']
 parents = ["backend"]
 
 [scheduling]
@@ -276,6 +281,7 @@ code = ['^\s*-?\s*cron:\s*["\x27]', '\b(?:BackgroundScheduler|AsyncIOScheduler|B
 [microservices]
 name = "Mikroserwisy"
 english = "Microservices"
+concept = true
 words = ["micro-?services?", "mikro-?serwis\\w*", "mikrousług\\w*", "distributed systems?", "system\\w* rozproszon\\w+", "service[- ]oriented"]
 code = ['^\s{2}\w[\w-]*:\s*$', '\bEurekaClient\b|\bFeignClient\b', '\bdepends_on:', '\bapi_?gateway\b']
 files = ['(?:^|/)(?:docker-)?compose[\w.-]*\.ya?ml$']
@@ -430,6 +436,7 @@ parents = ["sql"]
 [sqlserver]
 name = "SQL Server"
 words = ["(?:ms |microsoft )?sql server", "mssql", "oracle(?: db| database)?", "pl/sql", "t-sql"]
+products = { "SQL Server" = "sql ?server|mssql|sqlclient", "Oracle" = "oracle|ora_" }
 packages = ["mssql", "pyodbc", "pymssql", "cx_oracle", "oracledb"]
 code = ['\bpyodbc\.connect\(', '\bUseSqlServer\(', '(?i)\bnvarchar\b', '\boracledb\.connect\(']
 parents = ["sql"]
@@ -446,6 +453,7 @@ parents = ["nosql"]
 name = "Elasticsearch"
 needs = ["elastic", "opensearch", "tsvector", "fts5", "solr"]
 words = ["elastic(?: ?search)?", "opensearch", "elk", "solr", "full[- ]text search", "wyszukiwani\\w+ pełnotekstow\\w+"]
+products = { "Elasticsearch" = "elastic", "OpenSearch" = "opensearch", "Solr" = "\\bsolr" }
 packages = ["elasticsearch", "@elastic/elasticsearch", "opensearch-py"]
 code = ['\b(?:Async)?Elasticsearch\(', '\bto_tsvector\(', 'image:\s*\S*elasticsearch', '\bts_rank\b', '\bfts5\b', '["\x27](?:multi_match|match_phrase)["\x27]']
 parents = ["nosql"]
@@ -455,6 +463,7 @@ name = "Firebase i Supabase"
 english = "Firebase and Supabase"
 needs = ["firebase", "firestore", "supabase"]
 words = ["firebase", "firestore", "supabase"]
+products = { "Firebase" = "firebase|firestore", "Supabase" = "supabase" }
 packages = ["firebase", "firebase-admin", "@supabase/supabase-js", "@supabase/ssr", "supabase"]
 code = ['\b(?:initializeApp|getFirestore|onSnapshot)\(', '\bsupabase\s*\.from\(', '\bcreate(?:Browser|Server)?Client\(', '\bcollection\(db\b', 'from ["\x27](?:firebase|@supabase)/']
 parents = ["nosql"]
@@ -462,6 +471,7 @@ parents = ["nosql"]
 [orm]
 name = "ORM"
 words = ["orm", "sql ?alchemy", "prisma", "hibernate", "jpa", "entity framework", "drizzle", "sequelize", "type ?orm"]
+products = { "SQLAlchemy" = "sql ?alchemy", "Prisma" = "prisma", "Hibernate" = "hibernate|persistence", "JPA" = "\\bjpa\\b|persistence", "Entity Framework" = "entity ?framework|dbcontext", "Drizzle" = "drizzle", "Sequelize" = "sequelize", "TypeORM" = "type ?orm" }
 packages = ["sqlalchemy", "sqlmodel", "prisma", "@prisma/client", "typeorm", "sequelize", "drizzle-orm", "hibernate-core"]
 files = ['schema\.prisma$']
 code = ['\bmapped_column\(', '\bprisma\.\w+\.(?:findMany|findUnique|create|update|delete|upsert)\(', '\bColumn\((?:Integer|String|DateTime|ForeignKey|Boolean)', '\brelationship\(', '@(?:Entity|ManyToOne|OneToMany)\b', '\bsessionmaker\(|\bcreate_(?:async_)?engine\(', '\bDbContext\b', '\bpgTable\(', '^model \w+ \{']
@@ -480,6 +490,7 @@ code = ['\bop\.(?:create_table|add_column|drop_column|create_index)\(', '(?i)\ba
 name = "Hurtownie danych"
 english = "Data warehouses"
 words = ["snowflake", "big ?query", "redshift", "click ?house", "data warehous\\w+", "hurtowni\\w+ danych", "synapse", "data lakes?", "delta lake", "lakehouse", "fabric"]
+products = { "Snowflake" = "snowflake", "BigQuery" = "big ?query", "Redshift" = "redshift", "ClickHouse" = "click ?house", "Azure Synapse" = "synapse", "Microsoft Fabric" = "\\bfabric\\b", "Delta Lake" = "delta ?lake|delta\\.tables" }
 packages = ["snowflake-connector-python", "google-cloud-bigquery", "clickhouse-connect", "clickhouse-driver", "deltalake", "duckdb"]
 code = ['\bsnowflake\.connector\b', '\bbigquery\.Client\(', '\bduckdb\.(?:connect|sql)\(', '\bDeltaTable\b', '\bclickhouse_(?:connect|driver)\b', '\.read_parquet\(', '\{\{ ?(?:ref|source|config)\(']
 
@@ -500,21 +511,41 @@ code = ['^kind:\s*(?:Deployment|Service|Ingress|StatefulSet|ConfigMap|CronJob|Po
 [terraform]
 name = "Terraform"
 words = ["terraform(?:\\w{1,2})?", "infrastructure as code", "infrastruktur\\w+ jako kod", "iac", "pulumi", "bicep", "cloudformation", "ansible"]
+products = { "Terraform" = "terraform|\\.tf\\b", "Pulumi" = "pulumi", "Bicep" = "bicep", "CloudFormation" = "cloud ?formation|awstemplate", "Ansible" = "ansible|hosts:" }
 files = ['\.tf$', '\.bicep$', 'playbook[\w-]*\.ya?ml$', '(?:^|/)ansible/.+\.ya?ml$']
 inside = true
 code = ['^(?:resource|module|provider|variable|data) "', '\bterraform (?:init|plan|apply)\b', '^\s*- hosts:', '\bpulumi\.']
 
 [ci-cd]
 name = "CI/CD"
-words = ["ci ?/ ?cd", "continuous (?:integration|delivery|deployment)", "ciągł\\w+ integracj\\w+", "github actions", "gitlab ci", "jenkins\\w*", "azure devops", "argo ?cd", "devops", "circle ?ci", "automatyzacj\\w+ wdrożeń", "deployment pipelines?"]
+words = ["ci ?/ ?cd", "continuous (?:integration|delivery|deployment)", "ciągł\\w+ integracj\\w+", "github actions", "argo ?cd", "devops", "circle ?ci", "automatyzacj\\w+ wdrożeń", "deployment pipelines?"]
 files = ['\.github/workflows/.+\.ya?ml$', '\.gitlab-ci\.yml$', 'Jenkinsfile$', 'azure-pipelines\.ya?ml$', '\.circleci/']
 inside = true
 code = ['^\s*-?\s*run:.*\b(?:test|pytest|build|deploy|ruff|lint|mvn|gradle|docker)\b', '^\s*-?\s*(?:run|uses):\s*\S+', '^\s*runs-on:', '^on:\s*', '^\s*stages?:', '\bpipeline \{']
+
+[azure-devops]
+name = "Azure DevOps"
+words = ["azure devops", "azure pipelines?"]
+files = ['azure-pipelines[\w.-]*\.ya?ml$']
+parents = ["ci-cd"]
+
+[gitlab-ci]
+name = "GitLab CI"
+words = ["gitlab[ -]ci(?: ?/ ?cd)?"]
+files = ['\.gitlab-ci\.yml$']
+parents = ["ci-cd"]
+
+[jenkins]
+name = "Jenkins"
+words = ["jenkins\\w*"]
+files = ['Jenkinsfile$']
+parents = ["ci-cd"]
 
 [aws]
 name = "AWS"
 needs = ["boto3", "aws", "lambda"]
 words = ["aws", "amazon web services", "lambda", "s3", "ec2", "bedrock", "sagemaker", "dynamo ?db"]
+products = { "AWS Lambda" = "lambda", "Amazon S3" = "\\bs3\\b", "Amazon EC2" = "\\bec2\\b", "Amazon Bedrock" = "bedrock", "SageMaker" = "sagemaker", "DynamoDB" = "dynamo ?db" }
 packages = ["boto3", "aws-sdk", "@aws-sdk/client-s3", "aws-cdk-lib"]
 code = ['\bboto3\.(?:client|resource|Session)\(', '\bdef (?:lambda_)?handler\(event, context', '\bnew (?:S3|DynamoDB|Lambda)Client\(', '\b(?:put_object|upload_file|download_file)\(', '^resource "aws_', '\bcdk\.Stack\b', 'arn:aws:']
 parents = ["cloud"]
@@ -523,6 +554,7 @@ parents = ["cloud"]
 name = "Azure"
 needs = ["azure"]
 words = ["(?:microsoft )?azure", "azure (?:data factory|functions|openai|ml|ai)", "adf"]
+products = { "Azure Data Factory" = "data ?factory|\\badf\\b", "Azure Functions" = "azure[ .-]?functions|func\\.", "Azure OpenAI" = "azure ?openai" }
 packages = ["azure-identity", "azure-storage-blob", "azure-functions", "@azure/identity"]
 code = ['\bDefaultAzureCredential\(', '\bBlobServiceClient\b', '^from azure\.', '\bAzureOpenAI\(', '^resource "azurerm_', '\bfunc\.HttpRequest\b', '\bazd? (?:deploy|up|webapp|functionapp)\b']
 parents = ["cloud"]
@@ -531,6 +563,7 @@ parents = ["cloud"]
 name = "Google Cloud"
 needs = ["google"]
 words = ["gcp", "google cloud(?: platform)?", "vertex ?ai", "cloud run", "cloud functions"]
+products = { "Vertex AI" = "vertex ?ai", "Cloud Run" = "cloud ?run", "Cloud Functions" = "cloud ?functions|functions_framework" }
 packages = ["google-cloud-storage", "google-cloud-aiplatform", "@google-cloud/storage"]
 code = ['^from google\.cloud\b', '\b(?:storage|bigquery|pubsub_v1|firestore)\.(?:Client|PublisherClient)\(', '\bgcloud (?:run|builds|functions)\b', '\baiplatform\.init\(', '^resource "google_']
 parents = ["cloud"]
@@ -553,6 +586,7 @@ files = ['\.service$', '\.sh$']
 [nginx]
 name = "Nginx"
 words = ["nginx", "apache(?: http)?", "reverse proxy", "load balanc\\w+", "traefik", "caddy"]
+products = { "Nginx" = "nginx", "Apache" = "\\bapache(?! ?(?:spark|kafka|airflow|flink|beam))", "Traefik" = "traefik", "Caddy" = "caddy" }
 files = ['nginx[\w.-]*\.conf$', 'Caddyfile$']
 code = ['\bproxy_pass\b', '^\s*(?:server|location|upstream)\b.*\{', '\breverse_proxy\b', 'image:\s*["\x27]?(?:nginx|traefik|caddy)']
 
@@ -587,6 +621,7 @@ name = "Jest i Vitest"
 english = "Jest and Vitest"
 needs = ["jest", "vitest", "mocha", "testing-library", "describe("]
 words = ["jest", "vitest", "mocha", "react testing library"]
+products = { "Jest" = "\\bjest", "Vitest" = "vitest", "Mocha" = "mocha", "React Testing Library" = "testing[ -]library" }
 packages = ["jest", "vitest", "mocha", "@testing-library/react"]
 code = ['\b(?:jest|vi)\.(?:fn|mock|spyOn)\(', '^\s*(?:describe|it|test)\(["\x27`]', '\brender\(<', 'from ["\x27]vitest["\x27]']
 parents = ["testing"]
@@ -595,6 +630,7 @@ parents = ["testing"]
 name = "JUnit"
 needs = ["junit", "testng", "mockito", "assertj"]
 words = ["junit(?: ?5)?", "mockito", "testng", "assertj"]
+products = { "JUnit" = "junit|jupiter", "Mockito" = "mockito", "TestNG" = "testng", "AssertJ" = "assertj" }
 packages = ["junit", "junit-jupiter", "mockito-core", "assertj-core"]
 code = ['^\s*@Test\b', '\bassert(?:Equals|That|Throws|True|False)\(', '\b(?:when|verify)\(\w+', '@(?:Mock|InjectMocks|ExtendWith)\b']
 parents = ["testing", "java"]
@@ -603,6 +639,7 @@ parents = ["testing", "java"]
 name = "Testy w przeglądarce"
 english = "Browser tests"
 words = ["playwright", "selenium", "cypress", "e2e", "end[- ]to[- ]end(?: tests?)?", "puppeteer", "robot framework"]
+products = { "Playwright" = "playwright", "Selenium" = "selenium|webdriver", "Cypress" = "cypress|\\bcy\\.", "Puppeteer" = "puppeteer", "Robot Framework" = "robot ?framework|\\.robot\\b" }
 packages = ["playwright", "@playwright/test", "selenium", "cypress", "puppeteer"]
 code = ['\bpage\.(?:goto|click|fill|locator|getByRole|get_by_role)\(', '\bwebdriver\.\w+\(', '\bcy\.(?:visit|get|contains)\(', '\bsync_playwright\(', '\bfind_element\(']
 parents = ["testing"]
@@ -636,6 +673,7 @@ code = ['\bheapq\.(?:heappush|heappop|nlargest)\(', '\b(?:deque|PriorityQueue|Un
 name = "pandas"
 needs = ["pandas", "polars"]
 words = ["pandas", "polars", "data analysis", "analiz\\w+ danych", "data wrangling", "przetwarzani\\w+ danych", "data processing", "data science"]
+products = { "pandas" = "pandas", "Polars" = "polars" }
 packages = ["pandas", "polars"]
 code = ['\.(?:groupby|merge|pivot_table|group_by|with_columns|melt|resample)\(', '\bpd\.(?:DataFrame|read_\w+|concat|to_datetime)\(', '\bpl\.(?:DataFrame|read_\w+|col|scan_\w+)\(', '^import (?:pandas|polars)\b']
 parents = ["python"]
@@ -662,6 +700,7 @@ code = ['\b(?:DAG|PythonOperator|BashOperator)\(', '\.to_(?:sql|parquet)\(', '\b
 name = "Apache Spark"
 needs = ["spark", "databricks", "dbutils"]
 words = ["(?:apache )?spark(?:\\w{1,2})?", "py ?spark", "databricks", "hadoop", "big data", "flink"]
+products = { "Apache Spark" = "(?:apache |py ?)?spark", "Databricks" = "databricks|dbutils", "Hadoop" = "hadoop|hdfs", "Flink" = "flink" }
 packages = ["pyspark", "databricks-sdk"]
 code = ['\bSparkSession\b', '\bspark\.(?:read|sql|createDataFrame|table)\b', '^from pyspark\b', '\bF\.(?:col|when|lit|sum)\(', '\bdbutils\.']
 
@@ -697,6 +736,7 @@ parents = ["ai"]
 name = "PyTorch"
 needs = ["torch"]
 words = ["py ?torch", "torch", "lightning"]
+products = { "PyTorch" = "(?:py ?)?torch", "Lightning" = "lightning" }
 packages = ["torch", "pytorch-lightning", "lightning", "torchvision"]
 code = ['\bloss\.backward\(', '\((?:nn|torch\.nn)\.Module\)', '\b(?:nn|torch\.nn)\.(?:Linear|Conv2d|Embedding|LSTM|TransformerEncoder)\(', '\btorch\.optim\.\w+\(', '\bDataLoader\(', '\boptimizer\.step\(', '^import torch\b', '\btorch\.\w+\(']
 parents = ["deep-learning", "python"]
@@ -705,6 +745,7 @@ parents = ["deep-learning", "python"]
 name = "TensorFlow"
 needs = ["tensorflow", "keras", "jax"]
 words = ["tensor ?flow", "keras", "jax"]
+products = { "TensorFlow" = "tensor ?flow", "Keras" = "keras", "JAX" = "\\bjax\\b" }
 packages = ["tensorflow", "keras", "jax", "@tensorflow/tfjs"]
 code = ['\bmodel\.compile\(', '\bkeras\.(?:layers|Model|Sequential)\b', '\btf\.(?:keras|data|function|GradientTape)\b', '\blayers\.(?:Dense|Conv2D|LSTM)\(', '^import (?:tensorflow|jax)\b']
 parents = ["deep-learning"]
@@ -759,6 +800,7 @@ name = "Bazy wektorowe"
 english = "Vector databases"
 needs = ["pgvector", "qdrant", "chroma", "pinecone", "weaviate", "faiss", "milvus", "vector", "hnsw", "ivfflat"]
 words = ["vector (?:databases?|stores?|db)", "baz\\w* wektorow\\w+", "pgvector", "pinecone", "qdrant", "weaviate", "chroma(?: ?db)?", "milvus", "faiss"]
+products = { "pgvector" = "pgvector|halfvec|vector\\(\\d+\\)|match_documents", "Pinecone" = "pinecone", "Qdrant" = "qdrant", "Weaviate" = "weaviate", "Chroma" = "chroma", "Milvus" = "milvus", "FAISS" = "faiss" }
 packages = ["pgvector", "pinecone", "@pinecone-database/pinecone", "qdrant-client", "chromadb", "weaviate-client", "faiss-cpu", "pymilvus"]
 code = ['\b(?:Async)?QdrantClient\(', '\bchromadb\.\w*Client\(', '\bPinecone\(', '\bvector\(\d+\)', '<(?:=|#|-)>\s', '\bupsert\(\s*(?:vectors|collection_name|points)', '\bcreate_collection\(', '\bfaiss\.\w+\(', '\bhnsw\b|\bivfflat\b']
 parents = ["embeddings"]
@@ -776,7 +818,8 @@ parents = ["llm", "embeddings"]
 name = "Modele językowe (LLM)"
 english = "Language models (LLM)"
 needs = ["openai", "anthropic", "claude", "gemini", "genai", "groq", "ollama", "llm", "mistral", "completion", "gpt"]
-words = ["lite ?llm", "llm(?:s|\\w{1,3})?", "large language models?", "(?:duż\\w+ )?model\\w* językow\\w+", "gen(?:erative)? ?ai", "generatywn\\w+(?: ai| sztuczn\\w+ inteligencj\\w+)?", "open ?ai", "claude", "anthropic", "gemini", "gpt(?:-\\w+)?", "chat ?gpt", "ollama", "vllm", "mistral", "llama", "copilot\\w*"]
+words = ["lite ?llm", "llm(?:s|\\w{1,3})?", "large language models?", "(?:duż\\w+ )?model\\w* językow\\w+", "gen(?:erative)? ?ai", "generatywn\\w+(?: ai| sztuczn\\w+ inteligencj\\w+)?", "open ?ai", "groq", "claude", "anthropic", "gemini", "gpt(?:-\\w+)?", "chat ?gpt", "ollama", "vllm", "mistral", "llama", "copilot\\w*"]
+products = { "OpenAI" = "(?<!groq\\.com/)open ?ai|\\bgpt", "Groq" = "groq", "Claude" = "claude|anthropic", "Gemini" = "gemini|genai", "Ollama" = "ollama", "vLLM" = "\\bvllm", "Mistral" = "mistral", "Llama" = "\\bllama(?! ?index)" }
 packages = ["openai", "anthropic", "@anthropic-ai/sdk", "@google/genai", "@google/generative-ai", "google-genai", "google-generativeai", "groq", "groq-sdk", "ollama", "litellm", "ai", "@ai-sdk/openai", "mistralai", "cohere"]
 code = ['\b(?:chat\.completions|messages|responses)\.(?:create|stream|parse)\(', '\bgenerate(?:_c|C)ontent(?:Stream|_stream)?\(', '\b(?:Async)?(?:OpenAI|Anthropic|Groq)\(', '\bgenai\.(?:Client|GenerativeModel|configure)\(', '\bnew GoogleGen(?:AI|erativeAI)\(', '\b(?:streamText|generateText|generateObject)\(', '\bollama\.(?:chat|generate)\(', '\blitellm\.\w*completion\(', '/v1/chat/completions', '\bsystem_?[pP]rompt\b', '\bmax_(?:output_)?tokens\b', '/api/(?:chat|generate)\b']
 parents = ["ai"]
@@ -795,6 +838,7 @@ name = "Agenci AI"
 english = "AI agents"
 needs = ["agent", "tool", "function"]
 words = ["agno", "multiagentow\\w+", "(?:microsoft )?(?:ai )?agent framework", "(?:ai |llm |autonomous |multi-?)?agents?(?: systems?| development| orchestration)?", "agent\\w*(?: ai)?", "agentic(?: ai| workflows?| systems?)?", "agentow\\w+", "wieloagentow\\w+", "tool(?:[- ]use|[- ]?calling|s calling)", "function calling", "crew ?ai", "autogen", "semantic kernel"]
+products = { "CrewAI" = "crew ?ai", "AutoGen" = "autogen", "Semantic Kernel" = "semantic.?kernel", "Agno" = "\\bagno\\b" }
 packages = ["openai-agents", "pydantic-ai", "crewai", "autogen", "claude-agent-sdk", "smolagents", "@openai/agents", "google-adk"]
 code = ['@(?:\w+\.)?(?:function_)?tool\b', '\btool_(?:calls|choice|use|results?)\b', '\btools\s*[=:]\s*\[', '\bAgent\(\s*$|\bAgent\(\s*(?:name|model|["\x27])', '\bfunction(?:_c|C)all(?:ing|s)?\b', '\bfunction_?[dD]eclarations\b', '\b(?:create_react_agent|create_agent|AgentExecutor|Runner\.run)\b', '\bhandoffs?\s*=']
 parents = ["llm"]
@@ -804,6 +848,7 @@ name = "LangChain i LangGraph"
 english = "LangChain and LangGraph"
 needs = ["langchain", "langgraph"]
 words = ["lang ?chain", "lang ?graph", "llama ?index"]
+products = { "LangChain" = "lang ?chain", "LangGraph" = "lang ?graph", "LlamaIndex" = "llama.?index" }
 packages = ["langchain", "langgraph", "langchain-openai", "langchain-core", "@langchain/core", "@langchain/langgraph"]
 code = ['\bStateGraph\(', '\.add_(?:node|edge|conditional_edges)\(', '\bChatPromptTemplate\b', '\bChat(?:OpenAI|Anthropic|GoogleGenerativeAI)\(', '^from lang(?:chain|graph)\w*\b', 'from ["\x27]@langchain/']
 parents = ["agents", "llm"]
@@ -907,6 +952,7 @@ name = "Płatności"
 english = "Payments"
 needs = ["stripe", "payment"]
 words = ["payments?", "płatnoś\\w+", "stripe", "przelewy24", "payu", "checkout"]
+products = { "Stripe" = "stripe", "Przelewy24" = "przelewy ?24|p24", "PayU" = "payu" }
 packages = ["stripe", "@stripe/stripe-js"]
 code = ['\bstripe\.(?:checkout|customers|paymentIntents|webhooks|subscriptions)\b', '\bnew Stripe\(', '\bloadStripe\(', '(?i)\bpayment_?intent\w*\b']
 
@@ -932,6 +978,7 @@ name = "CMS: WordPress, Shopify"
 english = "Content management with WordPress or Shopify"
 needs = ["wp_", "wordpress", "add_action", "add_filter", "liquid", "shopify", "{%"]
 words = ["word ?press\\w*", "woo ?commerce", "cms\\w*", "shopify", "wtycz\\w+"]
+products = { "WordPress" = "word ?press|wp_", "WooCommerce" = "woo ?commerce", "Shopify" = "shopify|liquid" }
 code = ['\badd_(?:action|filter|shortcode)\(', '\bwp_(?:enqueue_\w+|insert_post|query)\b', '\{%-?\s*(?:schema|render|liquid)\b', '\bget_template_part\(']
 files = ['\.liquid$', 'wp-content/']
 
@@ -987,6 +1034,7 @@ words = ["no-?sql", "nierelacyjn\\w+(?: i/lub nierelacyjn\\w+)?(?: baz\\w*(?: da
 name = "Bazy grafowe"
 english = "Graph databases"
 words = ["knowledge graphs?", "neo4j", "rdf", "sparql", "graph databases?", "baz\\w* grafow\\w+", "graf\\w* wiedzy"]
+products = { "Neo4j" = "neo4j", "SPARQL" = "sparql" }
 packages = ["neo4j", "rdflib", "neo4j-driver", "networkx"]
 code = ['\bGraphDatabase\.driver\(', '\bMATCH \(\w*:', '\brdflib\.\w+', '\bnx\.(?:DiGraph|Graph)\(']
 
@@ -1015,6 +1063,7 @@ code = ['^\s*(?:local )?function [\w.:]+\(', '^\s*local \w+ =']
 name = "Aplikacje desktopowe"
 english = "Desktop applications"
 words = ["qt", "pyqt\\d?", "pyside\\d?", "tkinter", "wpf", "winforms", "electron", "swing", "java ?fx", "desktop applications?", "aplikacj\\w+ (?:desktopow|okienkow)\\w+"]
+products = { "Qt" = "\\bqt|py(?:qt|side)", "Tkinter" = "tkinter", "WPF" = "\\bwpf\\b|system\\.windows", "Electron" = "electron", "Swing" = "swing", "JavaFX" = "java ?fx" }
 packages = ["pyqt5", "pyqt6", "pyside6", "electron", "customtkinter"]
 code = ['\bQApplication\(', '\btk\.Tk\(\)|\bctk\.CTk\(', '\bnew BrowserWindow\(', '\bextends J(?:Frame|Panel)\b', '\bextends Application\b', '\bQWidget\b|\bQMainWindow\b', '\b: Window\b']
 

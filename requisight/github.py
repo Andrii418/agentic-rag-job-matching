@@ -1,8 +1,8 @@
 import asyncio
 import io
-import os
 import re
 import zipfile
+from dataclasses import dataclass
 from itertools import chain, zip_longest
 from pathlib import PurePosixPath
 
@@ -19,6 +19,12 @@ MOST_REPOS = 40
 MOST_FILES = 2_500
 MOST_FILES_IN_REPO = 300
 LICENCE = re.compile(r"(?i)(?:licen[cs]e|copying)[!\w.-]*$")
+
+
+@dataclass(frozen=True)
+class Account:
+    sources: list[Source]
+    about: dict[str, str]
 
 
 class GitHubError(Exception):
@@ -40,9 +46,8 @@ def login_from(text: str) -> str:
     return name
 
 
-def client(token: str | None = None) -> httpx.AsyncClient:
-    token = token or os.environ.get("GITHUB_TOKEN")
-    headers = {"User-Agent": "requisight", "Accept": "application/vnd.github+json"}
+def client(token: str = "") -> httpx.AsyncClient:
+    headers = {"Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     return httpx.AsyncClient(headers=headers, timeout=30, follow_redirects=True)
@@ -111,9 +116,11 @@ async def read_repository(http: httpx.AsyncClient, repo: dict, gate: asyncio.Sem
     return await asyncio.to_thread(unpack, answer.content, repo) if answer.is_success else []
 
 
-async def read_account(login: str, token: str | None = None) -> list[Source]:
+async def read_account(login: str, token: str = "") -> Account:
     gate = asyncio.Semaphore(12)
     async with client(token) as http:
         repos = await repositories(http, login_from(login))
         parts = await asyncio.gather(*(read_repository(http, repo, gate) for repo in repos))
-    return [source for part in parts for source in part if handwritten(source.text)][:MOST_FILES]
+    about = {repo["name"]: " ".join((repo.get("description") or "").replace("\0", "").split())[:300] for repo in repos}
+    sources = [source for part in parts for source in part if handwritten(source.text)]
+    return Account(sources[:MOST_FILES], about)

@@ -17,6 +17,7 @@ class Glossary:
     skipped_stems: tuple[str, ...]
     skipped_words: frozenset[str]
     fillers: frozenset[str]
+    offers: frozenset[str]
 
     def translate(self, word: str) -> str | None:
         lowered = word.lower()
@@ -36,13 +37,23 @@ def glossary() -> Glossary:
     entries = tomllib.loads((PACKAGE / "glossary.toml").read_text(encoding="utf-8"))
     skip = entries["skip"]
     return Glossary(
-        entries["words"], entries["whole"], tuple(skip["stems"]), frozenset(skip["whole"]), frozenset(skip["english"])
+        entries["words"],
+        entries["whole"],
+        tuple(skip["stems"]),
+        frozenset(skip["whole"]),
+        frozenset(skip["english"]),
+        frozenset(skip["offers"]),
     )
+
+
+def translated(text: str) -> tuple[str, bool]:
+    words = [(word, glossary().translate(word)) for word in WORD.findall(text)]
+    kept = [word if english is None else english for word, english in words]
+    return " ".join(filter(None, kept)), any(english for _, english in words)
 
 
 def to_english(text: str) -> str:
     if not POLISH.search(text):
         return text
-    words = [(word, glossary().translate(word)) for word in WORD.findall(text)]
-    kept = [word if english is None else english for word, english in words]
-    return " ".join(filter(None, kept)) if any(english for _, english in words) else text
+    english, changed = translated(text)
+    return english if changed else text

@@ -340,7 +340,7 @@
 "rozpozna" = "recognition"
 "rozproszon" = "distributed"
 "rozszerze" = "extension"
-"rozwija" = "dropdown"
+"rozwija" = "development"
 "rozwiąz" = "solving"
 "ruch" = "movement"
 "ruchom" = "moving"
@@ -536,6 +536,10 @@
 "źródł" = "source"
 
 [whole]
+"rozwijana" = "dropdown"
+"rozwijane" = "dropdown"
+"rozwijanej" = "dropdown"
+"rozwijaną" = "dropdown"
 "dług" = "debt"
 "długi" = "long"
 "długich" = "long"
@@ -582,7 +586,7 @@ stems = [
     "jedn", "jeśli", "kompetenc", "korzyst", "mile", "minimum", "między", "najmniej", "nowocz", "nowych", "np",
     "obejm", "obowiązk", "obszar", "oczek", "oraz", "podstaw", "pozwal", "praca", "pracow", "pracy", "praktyczn",
     "prowadz", "przedstaw", "przeprowadz", "przez", "przy", "realiz", "rozumie", "również", "różn", "samodzieln",
-    "solid", "stosowan", "swobodn", "szczególn", "takich", "takie", "także", "technologi", "tym", "umiejętn",
+    "solidn", "porusza", "stosowan", "swobodn", "szczególn", "takich", "takie", "także", "technologi", "tym", "umiejętn",
     "umożliw", "użyc", "użyt", "widzian", "wiedz", "wykorzyst", "wymag", "wysok", "własn", "zagadn", "zagadnie",
     "zakres", "zapobie", "zastosow", "zdobyw", "zdoln", "znajomo", "zrozumi", "związan", "świadom", "żeby",
 ]
@@ -590,6 +594,16 @@ whole = [
     "a", "albo", "by", "być", "czy", "dla", "do", "i", "ich", "itd", "itp", "jest", "która", "które", "który",
     "których", "lub", "m.in", "ma", "mieć", "min", "nad", "o", "od", "po", "pod", "się", "swoich", "swoje", "są",
     "te", "tego", "tej", "to", "tzw", "u", "we", "za", "ze",
+]
+offers = [
+    "ability", "able", "advanced", "application", "applications", "background", "basic", "basics", "build", "building",
+    "code", "coding", "create", "creating", "creation", "develop", "developer", "developing", "development",
+    "environment", "excellent", "experience", "familiar", "familiarity", "framework", "frameworks", "fundamentals",
+    "good", "hands", "microsoft", "apache", "operation", "implement", "implementation", "implementing", "knowledge", "language", "languages", "libraries",
+    "library", "like", "maintain", "maintaining", "maintenance", "practical", "practice", "proficiency", "proficient",
+    "program", "programming", "project", "projects", "proven", "skill", "skills", "software", "solid", "solution",
+    "solutions", "strong", "system", "systems", "technologies", "technology", "tool", "tools", "understanding", "work",
+    "working", "write", "writing",
 ]
 english = [
     "about", "across", "after", "all", "also", "and", "any", "are", "been", "before", "being", "between", "both",

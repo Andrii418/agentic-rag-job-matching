@@ -8,23 +8,34 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
+  <header class="top">
     <img src="icon.svg" alt="" width="32" height="32">
     <strong>Requisight</strong>
   </header>
   <main>
     <section class="ask">
-      <h1>Wymagania z oferty i linijki kodu, które je potwierdzają</h1>
+      <h1>Wklej ofertę pracy i zobacz, co z niej masz w swoim kodzie</h1>
       <form id="form">
-        <label for="login">Login lub adres konta na GitHubie</label>
+        <label for="login">Twój login na GitHubie</label>
         <input id="login" name="login" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="80">
-        <label for="requirements">Wymagania, każde w osobnej linii</label>
-        <textarea id="requirements" name="requirements" rows="10" required></textarea>
-        <button type="submit">Znajdź w kodzie</button>
+        <label for="offer">Treść oferty</label>
+        <textarea id="offer" name="offer" required maxlength="20000" aria-describedby="hint"></textarea>
+        <p id="hint">Skopiuj całe ogłoszenie, razem z obowiązkami i wymaganiami.</p>
+        <button type="submit">Sprawdź ofertę</button>
         <p id="message" role="status"></p>
       </form>
+      <p class="data">Ofertę i fragmenty publicznego kodu czyta model językowy w Cloudflare, który ich nie zapisuje. Pobrany kod jest usuwany najpóźniej po dobie.</p>
     </section>
-    <section class="answers" id="answers" aria-live="polite"></section>
+    <section class="report" id="report" aria-live="off" hidden>
+      <div class="head">
+        <h2 id="title"></h2>
+        <p id="account"></p>
+        <div id="filters" class="filters" role="group" aria-label="Pokaż wymagania"></div>
+      </div>
+      <p id="note" class="note" hidden></p>
+      <div id="groups"></div>
+      <div id="advice" class="advice"></div>
+    </section>
   </main>
   <script src="page.js" type="module"></script>
 </body>

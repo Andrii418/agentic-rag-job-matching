@@ -98,3 +98,32 @@ def test_dictionary_is_consistent():
         assert set(skill.parents) <= set(book.all)
         assert skill.key not in book.ancestors(skill.key)
         assert re.fullmatch(r"[a-z0-9-]+", skill.key)
+
+
+def test_every_product_is_known_by_its_name():
+    for skill in skills():
+        for product in skill.products:
+            assert product in skill.products_in(f"Znajomość {product}"), product
+            assert skill in skills().mentioned(f"Znajomość {product}"), product
+
+
+def test_samples_of_code_in_tests_are_not_signs():
+    sample = '''import pytest
+
+PAGE = """
+from fastapi import FastAPI
+app = FastAPI()
+"""
+
+
+@pytest.mark.parametrize("code", ["app = FastAPI()", 'const [a, b] = useState(0)'])
+def test_code(code):
+    assert "it's fine" and "model.fit(a, b)"
+    app = FastAPI()
+'''
+    signs = skills().signs(Source("shop", "tests/test_code.py", sample))
+    assert set(signs["fastapi"]) == {11}
+    assert "react" not in signs
+    assert "pytest" in signs
+    outside = skills().signs(Source("shop", "samples.py", sample))
+    assert set(outside["fastapi"]) == {3, 4, 8, 11}

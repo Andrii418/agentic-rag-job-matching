@@ -25,7 +25,7 @@ def answer(request):
         return httpx.Response(
             200,
             json=[
-                REPO | {"name": "small", "full_name": "someone/small", "size": 10},
+                REPO | {"name": "small", "full_name": "someone/small", "size": 10, "description": " Prices\nof  toys "},
                 REPO | {"name": "large", "full_name": "someone/large", "size": 90_000},
                 REPO | {"name": "copy", "full_name": "someone/copy", "size": 10, "fork": True},
                 REPO | {"name": "empty", "full_name": "someone/empty", "size": 0},
@@ -70,8 +70,10 @@ def test_wrong_login_is_refused(text):
 
 
 def test_account_is_read_without_forks_and_borrowed_files(offline):
-    sources = asyncio.run(read_account("someone"))
-    assert {(source.repo, source.path) for source in sources} == {("small", "app.py"), ("large", "src/index.ts")}
+    account = asyncio.run(read_account("someone"))
+    files = {(source.repo, source.path) for source in account.sources}
+    assert files == {("small", "app.py"), ("large", "src/index.ts")}
+    assert account.about == {"small": "Prices of toys", "large": ""}
 
 
 def test_missing_account_and_limit_are_told_apart(offline):

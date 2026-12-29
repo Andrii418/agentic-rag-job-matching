@@ -50,7 +50,6 @@ LANGUAGES = {
     ".prisma": "Prisma",
     ".yml": "YAML",
     ".yaml": "YAML",
-    ".toml": "TOML",
     ".gradle": "Gradle",
 }
 NAMED = {
@@ -69,6 +68,11 @@ NAMED = {
     "build.gradle": "Manifest",
     "requirements.txt": "Manifest",
     "nginx.conf": "Nginx",
+    "netlify.toml": "TOML",
+    "fly.toml": "TOML",
+    "wrangler.toml": "TOML",
+    "railway.toml": "TOML",
+    "ruff.toml": "TOML",
 }
 SKIPPED = re.compile(
     r"(?:^|/)(?:node_modules|bower_components|vendor|vendors|third_party|dist|build|out|target|coverage|venv|\.venv|"
@@ -85,6 +89,8 @@ TEMPLATE = re.compile(
     r": ReactActivity\(\)|extends ReactActivity\b|\bReactNativeHost\b"
     r"|\bRCT(?:App)?ReactNativeFactory|\bRCTAppDelegate\b"
 )
+TEST = re.compile(r"(?i)(?:^|/)(?:tests?|spec|__tests__|e2e)/|(?:^|/)test_|[._](?:test|spec)\.")
+BLOCK = re.compile(r"(?s)(\"\"\"|''').*?\1")
 LONGEST_FILE = 160_000
 LONGEST_LINE = 1_200
 SHORT, LONG = 10, 42
@@ -125,8 +131,33 @@ class Source:
     branch: str = "main"
 
     def __post_init__(self) -> None:
-        clean = self.text.replace("\r\n", "\n").replace("\r", "\n")
+        clean = self.text.replace("\r\n", "\n").replace("\r", "\n").replace("\0", " ")
         object.__setattr__(self, "text", without_samples(clean) if self.path.endswith((".html", ".htm")) else clean)
+
+    @cached_property
+    def name(self) -> str:
+        return f"{self.repo}/{self.path}"
+
+    @cached_property
+    def testing(self) -> bool:
+        return bool(TEST.search(self.path))
+
+    @cached_property
+    def blocks(self) -> list[tuple[int, int]]:
+        return [found.span() for found in BLOCK.finditer(self.text)] if self.language == "Python" else []
+
+    def quoted(self, place: int) -> bool:
+        if any(first < place < last for first, last in self.blocks):
+            return True
+        closing, escaped = "", False
+        for character in self.text[self.text.rfind("\n", 0, place) + 1 : place]:
+            if escaped or character == "\\":
+                escaped = not escaped
+            elif closing:
+                closing = "" if character == closing else closing
+            elif character in "\"'`":
+                closing = character
+        return bool(closing)
 
     @cached_property
     def lines(self) -> list[str]:

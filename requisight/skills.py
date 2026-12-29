@@ -60,6 +60,7 @@ class Skill:
     inside: bool
     concept: bool
     visible: str
+    products: dict[str, str]
 
     @classmethod
     def read(cls, key: str, entry: dict) -> "Skill":
@@ -76,6 +77,7 @@ class Skill:
             inside=entry.get("inside", False),
             concept=entry.get("concept", False),
             visible=entry.get("visible", "code"),
+            products=entry.get("products", {}),
         )
 
     @cached_property
@@ -83,6 +85,14 @@ class Skill:
         longest = sorted(self.words, key=len, reverse=True)
         words = [word if re.search(r"(?<!\\)[A-Z]", word) else f"(?i:{word}{ENDINGS})" for word in longest]
         return re.compile(f"{BEFORE}(?:{'|'.join(words)}){AFTER}")
+
+    def products_in(self, text: str) -> list[str]:
+        found = (
+            (match.start(), name)
+            for name, pattern in self.products.items()
+            if (match := re.search(rf"(?i)(?<![\w+#.])(?:{pattern})\w*", text))
+        )
+        return [name for _, name in sorted(found)]
 
     @cached_property
     def package(self) -> re.Pattern | None:
@@ -122,6 +132,11 @@ class Skills:
             if not any(first < end and start < last and (first, last) != (start, end) for first, last, _ in kept):
                 kept.append((start, end, key))
         return [self.all[key] for key in dict.fromkeys(key for _, _, key in sorted(kept))]
+
+    def beyond(self, text: str) -> str:
+        for skill in self:
+            text = skill.mention.sub(" ", text)
+        return text
 
     def ancestors(self, key: str) -> set[str]:
         found: set[str] = set()
@@ -169,7 +184,7 @@ class Skills:
                 continue
             for match in sign.pattern.finditer(text):
                 line = bisect_right(starts, match.start() + len(match.group()) - len(match.group().lstrip())) - 1
-                if COMMENT.match(source.lines[line]):
+                if COMMENT.match(source.lines[line]) or (source.testing and source.quoted(match.start())):
                     continue
                 value = len(skill.code) if BORROWING.match(source.lines[line]) else rank
                 lines[line] = min(value, lines.get(line, value))

@@ -1,37 +1,39 @@
-import re
-
-import numpy as np
 import pytest
+from conftest import Topics
 
+from requisight.agent import from_search
 from requisight.code import Source
-from requisight.search import Shelf
-
-TOPICS = ("retry|attempt|fails|again", "distance|haversine|coordinates|points", "theme|dark|light", "select|join|sql")
-FILES = {
-    "shop/client.py": "import httpx\n\n\ndef load(address):\n    for attempt in range(3):\n        try:\n"
-    "            return httpx.get(address)\n        except httpx.HTTPError:\n            again(attempt)\n",
-    "shop/map.py": "def distance(a, b):\n    return haversine(a, b)\n",
-    "shop/queries.py": 'ORDERS = """\n    SELECT o.id\n    FROM orders o\n    JOIN users u ON u.id = o.user_id\n"""\n',
-    "tests/test_map.py": "from shop.map import distance\n\n\ndef test_distance():\n"
-    "    assert distance((0, 0), (0, 0)) == 0\n",
-    "requirements.txt": "httpx\npsycopg\n",
-}
+from requisight.search import Shelf, beyond_names
 
 
-class Topics:
-    @staticmethod
-    def encode(texts):
-        counts = [[len(re.findall(topic, text, re.IGNORECASE)) for topic in TOPICS] for text in texts]
-        vectors = np.array(counts, dtype=np.float32)
-        return vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-9)
+@pytest.mark.parametrize(
+    ("requirement", "verdict", "absent"),
+    [
+        ("SQL i Kubernetes", "partly", ["kubernetes"]),
+        ("SQL lub Oracle", "found", []),
+        ("Kubernetes lub Docker", "missing", ["kubernetes", "docker"]),
+        ("SQL oraz AWS/GCP", "partly", ["aws", "gcp"]),
+        ("CI/CD i SQL", "partly", ["ci-cd"]),
+        ("Python, Kafka, Docker", "partly", ["queues", "docker"]),
+    ],
+)
+def test_and_with_or_are_understood(shelf, requirement, verdict, absent):
+    answer = shelf.search(requirement)
+    assert (answer.verdict, [finding.skill.key for finding in answer.absent]) == (verdict, absent)
 
-    def ask(self, question):
-        return self.encode([question])[0]
 
-
-@pytest.fixture
-def shelf():
-    return Shelf("someone", [Source("shop", path, text) for path, text in FILES.items()], Topics(), 0.6)
+@pytest.mark.parametrize(
+    ("text", "rest"),
+    [
+        ("Bardzo dobra znajomość Pythona i SQL", set()),
+        ("Rozwijanie aplikacji w FastAPI", set()),
+        ("Hands-on experience with Docker or Kubernetes", set()),
+        ("Komercyjne doświadczenie w Pythonie", {"komercyjne"}),
+        ("Optymalizacja zapytań SQL", {"query", "request"}),
+    ],
+)
+def test_words_beyond_the_names(text, rest):
+    assert beyond_names(text) == rest
 
 
 def test_named_technology_points_at_the_line(shelf):
@@ -83,7 +85,7 @@ def test_language_skills_are_not_judged_by_the_code(shelf):
 
 def test_proven_technology_makes_its_general_name_unnecessary():
     text = 'from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get("/")\ndef home():\n    return 1'
-    shelf = Shelf("someone", [Source("site", "api.py", text)], Topics(), 0.6)
+    shelf = Shelf.build("someone", [Source("site", "api.py", text)], Topics(), 0.6)
     assert [item.skill.key for item in shelf.search("REST API in Python with FastAPI").findings] == ["fastapi"]
     django = shelf.search("Python, Django").findings
     assert [(item.skill.key, bool(item.proofs)) for item in django] == [("python", True), ("django", False)]
@@ -91,8 +93,53 @@ def test_proven_technology_makes_its_general_name_unnecessary():
 
 def test_a_package_that_is_only_listed_has_to_be_checked():
     listed = Source("site", "requirements.txt", "kafka-python\n")
-    assert Shelf("someone", [listed], Topics(), 0.6).search("Kafka").verdict == "possible"
+    assert Shelf.build("someone", [listed], Topics(), 0.6).search("Kafka").verdict == "possible"
     used = Source("site", "send.py", "from kafka import KafkaProducer\n\nproducer = KafkaProducer()\n")
-    answer = Shelf("someone", [listed, used], Topics(), 0.6).search("Kafka")
+    answer = Shelf.build("someone", [listed, used], Topics(), 0.6).search("Kafka")
     assert answer.verdict == "found"
     assert [proof.source.path for proof in answer.findings[0].proofs] == ["send.py"]
+
+
+CONSUMER = """from confluent_kafka import Consumer
+
+orders = Consumer({"bootstrap.servers": "kafka:9092", "group.id": "shop"})
+orders.subscribe(["orders"])
+
+
+def next_order():
+    return orders.poll(1.0)
+"""
+
+
+@pytest.mark.parametrize(
+    ("requirement", "verdict", "seen", "absent"),
+    [
+        ("Kafka", "found", ["Kafka"], []),
+        ("Kolejki wiadomości", "found", ["Kolejki i brokery wiadomości"], []),
+        ("Kafka lub RabbitMQ", "found", ["Kafka"], []),
+        ("Kafka i RabbitMQ", "partly", ["Kafka"], ["RabbitMQ"]),
+        ("RabbitMQ", "partly", ["Kafka"], ["RabbitMQ"]),
+        ("RabbitMQ lub Celery", "partly", ["Kafka"], ["RabbitMQ", "Celery"]),
+        ("Kolejki, np. RabbitMQ", "found", ["Kafka"], []),
+        ("Snowflake", "missing", [], ["Snowflake"]),
+        ("Hurtownie danych", "missing", [], ["Hurtownie danych"]),
+        ("Snowflake lub Kafka", "found", ["Kafka"], []),
+    ],
+)
+def test_product_is_not_replaced_by_its_relative(requirement, verdict, seen, absent):
+    shelf = Shelf.build("someone", [Source("shop", "orders.py", CONSUMER)], Topics())
+    judged = from_search(shelf.search(requirement), "pl")
+    assert (judged.verdict, judged.seen, judged.absent) == (verdict, seen, absent)
+
+
+def test_product_named_only_in_a_comment_is_absent():
+    shelf = Shelf.build("someone", [Source("shop", "orders.py", f"# simpler than RabbitMQ\n{CONSUMER}")], Topics())
+    assert from_search(shelf.search("RabbitMQ"), "pl").absent == ["RabbitMQ"]
+
+
+def test_proof_comes_from_the_product_that_was_asked_for():
+    worker = "from celery import Celery\n\napp = Celery('shop')\n\n\n@app.task\ndef pay(order):\n    return order\n"
+    sources = [Source("shop", "orders.py", CONSUMER), Source("shop", "worker.py", worker)]
+    shelf = Shelf.build("someone", sources, Topics())
+    for product, path in (("Kafka", "orders.py"), ("Celery", "worker.py")):
+        assert {proof.source.path for proof in shelf.search(product).findings[0].proofs} == {path}

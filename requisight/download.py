@@ -30,7 +30,7 @@ def save(address: str, target: Path) -> Path:
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
-    request = urllib.request.Request(address, headers={"User-Agent": "requisight"})
+    request = urllib.request.Request(address, headers={"User-Agent": "python-client"})
     with urllib.request.urlopen(request, timeout=60) as answer, part.open("wb") as file:
         shutil.copyfileobj(answer, file, 1 << 20)
     return part.rename(target)

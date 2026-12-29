@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "requisight"
 version = "0.1.0"
-description = "Finds the lines of code that prove the requirements of a job offer"
+description = "Reads a job offer and shows which lines of public code prove what it asks for"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -13,6 +13,8 @@ dependencies = [
     "httpx>=0.27",
     "numpy>=2.0",
     "onnxruntime>=1.20",
+    "pgvector>=0.3",
+    "psycopg[binary,pool]>=3.2",
     "tokenizers>=0.20,<1",
     "uvicorn>=0.32",
 ]
