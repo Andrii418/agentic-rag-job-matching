@@ -40,7 +40,9 @@ def main() -> None:
             opset_version=17,
             dynamo=False,
         )
-        quantize_dynamic(whole, target / "question.onnx", weight_type=QuantType.QInt8, per_channel=True)
+        quantize_dynamic(
+            whole, target / "question.onnx", weight_type=QuantType.QInt8, per_channel=True, reduce_range=True
+        )
     print(f"{(target / 'question.onnx').stat().st_size / 1e6:.1f} MB")
 
 

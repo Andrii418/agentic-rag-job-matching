@@ -1,5 +1,6 @@
 import pytest
 
+from requisight.paths import MODEL
 from requisight.reader import reader
 
 RETRY = """def load(client, address):
@@ -33,3 +34,12 @@ TRAINING = """for images, labels in loader:
 def test_trained_model_connects_a_requirement_with_code(question, right):
     near = reader().encode([RETRY, DISTANCE, TRAINING]) @ reader().ask(question)
     assert near.argmax() == right
+
+
+def test_network_gives_the_same_answer_on_every_processor():
+    onnx = pytest.importorskip("onnx")
+    graph = onnx.load(MODEL / "question.onnx").graph
+    multiplied = {node.input[1] for node in graph.node if node.op_type == "MatMulInteger"}
+    weights = [onnx.numpy_helper.to_array(item) for item in graph.initializer if item.name in multiplied]
+    assert len(weights) == len(multiplied) > 0
+    assert max(abs(weight.astype(int)).max() for weight in weights) <= 64
