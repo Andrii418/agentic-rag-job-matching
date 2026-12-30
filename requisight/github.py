@@ -1,5 +1,6 @@
 import asyncio
 import io
+import logging
 import re
 import zipfile
 from dataclasses import dataclass
@@ -20,6 +21,8 @@ MOST_FILES = 2_500
 MOST_FILES_IN_REPO = 300
 COMMIT = re.compile(r"[\da-f]{40}")
 LICENCE = re.compile(r"(?i)(?:licen[cs]e|copying)[!\w.-]*$")
+
+log = logging.getLogger("requisight")
 
 
 @dataclass(frozen=True)
@@ -56,6 +59,10 @@ def client(token: str = "") -> httpx.AsyncClient:
 
 async def ask(http: httpx.AsyncClient, address: str, **query: str | int) -> httpx.Response:
     answer = await http.get(address, params=query or None)
+    if answer.status_code == 401:
+        log.warning("GitHub refused the token, the reading goes on without it")
+        http.headers.pop("Authorization", None)
+        answer = await http.get(address, params=query or None)
     if answer.status_code == 404:
         raise UnknownAccount(address)
     if answer.status_code in (403, 429):

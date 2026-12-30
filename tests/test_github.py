@@ -80,6 +80,20 @@ def test_account_is_read_without_forks_and_borrowed_files(offline):
     assert account.about == {"small": "Prices of toys", "large": ""}
 
 
+def test_refused_token_does_not_stop_the_reading(monkeypatch):
+    seen = []
+
+    def strict(request):
+        seen.append("Authorization" in request.headers)
+        return httpx.Response(401) if seen[-1] else answer(request)
+
+    ordinary = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **how: ordinary(transport=httpx.MockTransport(strict), **how))
+    account = asyncio.run(read_account("someone", "expired"))
+    assert {source.repo for source in account.sources} == {"small", "large"}
+    assert seen[0] and not any(seen[1:])
+
+
 def test_archive_without_a_commit_is_linked_by_its_branch():
     sources = github.unpack(zipped({"app.py": "print(1)\n"}, b"made by hand"), REPO | {"name": "small"})
     assert [source.version for source in sources] == ["main"]
