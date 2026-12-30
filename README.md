@@ -15,7 +15,11 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers_AI-F38020?logo=cloudflare&logoColor=white)
 
+### [Open the website](https://requisight.vercel.app)
+
 </div>
+
+![A job offer on the left, a line of code that proves one of its points on the right](docs/laptop.png)
 
 Paste a job offer in Polish or in English and give a GitHub login. Requisight lists what the offer asks for and answers
 every point with a file, a line and a link, or says that the code does not show it. Nobody has to sign in.
@@ -32,6 +36,15 @@ The offer lies on the left like a printed sheet and the code is on a screen on t
 marked in green, points proved partly in yellow, missing ones in red and those that no code can show in grey. A thread
 joins the chosen sentence with the line that answers it. While the agent works, the marks fill in one after another and
 the screen shows what it searches for and which files it opens.
+
+<p align="center">
+  <img src="docs/marks.png" width="49%" alt="A whole offer with found, partly proved and missing points in different colours">
+  <img src="docs/text.png" width="49%" alt="A text for the application in which every sentence leads to a line of code">
+</p>
+
+On a phone the code opens right under the chosen sentence:
+
+![The start page, a sentence with its code, ideas what to build and interview questions on a phone](docs/phone.png)
 
 The page opens with the recording of a real analysis, in Polish and in English. It is written in plain HTML, CSS and
 JavaScript modules, works on a phone and with a keyboard, sets no cookies and loads nothing from other servers.
@@ -108,9 +121,9 @@ Settings are read from the environment or from `.env`, which can start as a copy
 | --- | --- |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Access to Workers AI, the free daily allocation is enough. Without them the search answers alone |
 | `DATABASE_URL` | PostgreSQL with pgvector. Without it everything stays in memory |
-| `GITHUB_TOKEN` | Raises the hourly limit of the GitHub API |
+| `GITHUB_TOKEN` | Raises the hourly limit of the GitHub API. A token that has expired is left out |
 | `LLM_MODEL` | Another Workers AI model that can call functions |
-| `DAILY_NEURONS` | How much of the daily allocation may be used |
+| `DAILY_NEURONS` | How much of the daily allocation may be used. When it runs out, the search answers alone |
 | `OFFERS_A_DAY` | How many offers a day one visitor may check with the language model, 3 by default. Later ones get the search alone |
 | `BLOCKED_LOGINS` | Accounts whose owners do not want to be checked, separated with commas |
 | `CRON_SECRET` | The password of the address that deletes old code, needed only on a server |
@@ -148,8 +161,9 @@ python -m requisight.training.exam
 
 ## Running it on Vercel
 
-The repository can be imported as it is. The entry point is in [`pyproject.toml`](pyproject.toml), and the region, the
-time limit, the security headers and the daily jobs are in [`vercel.json`](vercel.json). The settings from the table go to
+[requisight.vercel.app](https://requisight.vercel.app) runs there with a database at [Neon](https://neon.com). The
+repository can be imported as it is. The entry point is in [`pyproject.toml`](pyproject.toml), and the region, the time
+limit, the security headers and the daily jobs are in [`vercel.json`](vercel.json). The settings from the table go to
 the environment variables of the project. `DATABASE_URL` is needed there, because copies of the program do not share
 their memory. `CRON_SECRET`, a random text of at least 16 characters, lets the jobs delete old code four times a day, also
 when nobody visits the page.
@@ -162,9 +176,9 @@ account blocked. The program describes code, not people. It gives no scores, com
 choosing candidates.
 
 Only public repositories are read, and only when somebody asks. The offer and fragments of the code go to Cloudflare
-Workers AI, which does not store them and does not train models on them. The code and the report are deleted within a
-day, and without a database they are kept in memory only. Daily limits need no account: the address of a visitor becomes
-a keyed hash, which is deleted the next day.
+Workers AI, which does not store them and does not train models on them. The page runs on Vercel and keeps the code and
+the report in a Neon database, from which they are deleted within a day. Without a database they are kept in memory
+only. Daily limits need no account: the address of a visitor becomes a keyed hash, which is deleted the next day.
 
 ## Licences
 
