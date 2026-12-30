@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title">
+  <title id="title">From a job offer and a GitHub account to a report with files and lines</title>
+  <style>
+    text { font: 17.5px "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; fill: #b9cdc1; }
+    .paper { fill: #fcfcf8; }
+    .screen { fill: #0a130e; stroke: #2f5a40; }
+    .on { fill: #4b584f; }
+    .name { font: 700 22px Georgia, "Noto Serif", "Times New Roman", serif; fill: #17201b; }
+    .title { font-weight: 650; font-size: 21px; fill: #f2f7f1; }
+    .mono { font: 600 17px ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; fill: #7ce69e; }
+    .code { font: 14.5px ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; fill: #dfe9e2; }
+    .print { font: 17px Georgia, "Noto Serif", "Times New Roman", serif; fill: #17201b; }
+    .label { font-size: 15.5px; fill: #93a99c; }
+    .thread { fill: none; stroke: #7ce69e; stroke-width: 2.5; }
+    .back { fill: none; stroke: #ffd45c; stroke-width: 2.5; stroke-dasharray: 6 6; }
+    .dot { fill: #7ce69e; }
+  </style>
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#1d4a2e"/>
+      <stop offset="1" stop-color="#12331f"/>
+    </linearGradient>
+    <marker id="to" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#7ce69e"/>
+    </marker>
+    <marker id="again" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#ffd45c"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="660" rx="16" fill="url(#desk)"/>
+
+  <rect class="paper" x="30" y="34" width="220" height="116" rx="4"/>
+  <text class="name" x="52" y="72">Job offer</text>
+  <text class="on" x="52" y="102">pasted text,</text>
+  <text class="on" x="52" y="127">Polish or English</text>
+
+  <rect class="paper" x="305" y="34" width="280" height="116" rx="4"/>
+  <text class="name" x="327" y="72">Requirements</text>
+  <text class="on" x="327" y="102">must have, nice to have,</text>
+  <text class="on" x="327" y="127">duties, each with a quote</text>
+
+  <rect class="screen" x="30" y="190" width="220" height="116" rx="9"/>
+  <text class="title" x="52" y="227">GitHub account</text>
+  <text x="52" y="257">public repositories</text>
+  <text x="52" y="282">of one login</text>
+
+  <rect class="screen" x="305" y="190" width="280" height="116" rx="9"/>
+  <text class="title" x="327" y="227">Fragments of code</text>
+  <text x="327" y="257">cut at functions, classes</text>
+  <text x="327" y="282">or blocks, lines numbered</text>
+
+  <rect class="screen" x="645" y="70" width="210" height="200" rx="9"/>
+  <text class="title" x="667" y="107">Search</text>
+  <text x="667" y="140">by meaning,</text>
+  <text x="667" y="167">by words</text>
+  <text x="667" y="194">and by the traces</text>
+  <text x="667" y="221">that technologies</text>
+  <text x="667" y="248">leave in code</text>
+
+  <rect class="screen" x="920" y="34" width="250" height="272" rx="9"/>
+  <text class="title" x="942" y="71">Agent</text>
+  <text x="942" y="101">one for each requirement</text>
+  <path d="M942 120H1148" stroke="#2f5a40"/>
+  <text class="mono" x="942" y="155">search_code</text>
+  <text class="mono" x="942" y="194">find_text</text>
+  <text class="mono" x="942" y="233">open_file</text>
+  <text class="mono" x="942" y="272">decide</text>
+
+  <rect class="screen" x="920" y="394" width="250" height="232" rx="9"/>
+  <text class="title" x="942" y="431">Check in the file</text>
+  <text x="942" y="464">the file exists,</text>
+  <text x="942" y="491">the quoted code is there,</text>
+  <text x="942" y="518">it is not a comment,</text>
+  <text x="942" y="545">an import leads to</text>
+  <text x="942" y="572">the line that uses it</text>
+
+  <rect class="screen" x="645" y="424" width="210" height="172" rx="9"/>
+  <text class="title" x="667" y="461">Summary</text>
+  <text x="667" y="494">what to build,</text>
+  <text x="667" y="521">application text,</text>
+  <text x="667" y="548">interview questions</text>
+
+  <rect class="paper" x="30" y="394" width="270" height="232" rx="4"/>
+  <text class="name" x="52" y="434">Report</text>
+  <text class="on" x="52" y="464">a line for every answer</text>
+  <rect x="50" y="489" width="186" height="24" fill="#aef0be"/>
+  <text class="print" x="52" y="507">practice in writing SQL</text>
+  <rect x="50" y="533" width="186" height="24" fill="#ffe07a"/>
+  <text class="print" x="52" y="551">Docker and Kubernetes</text>
+  <rect x="50" y="577" width="158" height="24" fill="#ffc2b5"/>
+  <text class="print" x="52" y="595">Kafka or RabbitMQ</text>
+  <rect class="screen" x="360" y="424" width="220" height="172" rx="9"/>
+  <text class="code" x="376" y="458" style="fill:#93a99c">queries.py:84</text>
+  <rect x="361" y="501" width="218" height="28" fill="#244a34"/>
+  <rect x="360" y="501" width="3" height="28" fill="#7ce69e"/>
+  <text class="code" x="376" y="488">SELECT p.part, …</text>
+  <text class="code" x="376" y="520">FROM tender_parts p</text>
+  <text class="code" x="376" y="552">LEFT JOIN results r</text>
+  <path class="thread" d="M52 515H300" style="stroke:#14652f;stroke-width:2"/>
+  <path class="thread" d="M300 515C334 515 326 515 360 515"/>
+  <circle class="dot" cx="300" cy="515" r="4.5"/>
+  <circle class="dot" cx="360" cy="515" r="4.5"/>
+
+  <path class="thread" d="M250 92H299" marker-end="url(#to)"/>
+  <path class="thread" d="M250 248H299" marker-end="url(#to)"/>
+  <path class="thread" d="M585 92C615 92 609 146 639 146" marker-end="url(#to)"/>
+  <path class="thread" d="M585 248C615 248 609 194 639 194" marker-end="url(#to)"/>
+  <path class="thread" d="M855 146H914" marker-end="url(#to)"/>
+  <path class="back" d="M920 205H861" marker-end="url(#again)"/>
+  <text class="label" x="888" y="232" text-anchor="middle">again</text>
+  <path class="thread" d="M1000 306V388" marker-end="url(#to)"/>
+  <path class="back" d="M1090 394V312" marker-end="url(#again)"/>
+  <path class="thread" d="M920 510H861" marker-end="url(#to)"/>
+  <path class="thread" d="M645 510H586" marker-end="url(#to)"/>
+  <text class="label" x="912" y="355" text-anchor="end">verdict with quoted lines</text>
+  <path d="M922 350H990" stroke="#2f5a40" stroke-width="1.5"/>
+  <text class="label" x="1102" y="355">no proof</text>
+</svg>
